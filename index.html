@@ -172,7 +172,7 @@ footer{padding-top:17px;border-top:1px solid var(--border);margin-top:19px;color
 <main>
 <div class="top">
  <div class="brand"><svg aria-hidden="true" viewBox="0 0 42 27"><path d="M1 14H41M21 1V26" fill="none" stroke="currentColor" opacity=".34"/><path d="M1 14C8-1 14-1 21 14S34 29 41 14" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>R1D1 / DYNAMO LAB</div>
- <div class="links"><a href="https://github.com/Denis-Novozhilov/R1D1-Dynamo-Lab">GitHub</a><a href="./index.html?v=2" download="R1D1-Dynamo-Lab.html" id="offline-copy">Скачать HTML ↓</a></div>
+ <div class="links"><a href="https://github.com/Denis-Novozhilov/R1D1-Dynamo-Lab">GitHub</a><a href="./index.html?v=2.1" download="R1D1-Dynamo-Lab.html" id="offline-copy">Скачать HTML ↓</a></div>
  <button type="button" id="screen-toggle" aria-pressed="false" aria-controls="dynamo-lab">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
    <path class="expand" d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/>
@@ -1127,8 +1127,18 @@ function read(p){
 // UI
 const playButton=$('#dlgo'),angleSlider=$('#dlangle'),speedSlider=$('#dlrpm');
 const angleLabel=$('#dlangleout'),rpmLabel=$('#dlrpmout');
-let mobilePlay;
-function later(){if(!raf)raf=requestAnimationFrame(frame)}
+let mobilePlay,frameTimer=0;
+function later(){
+ if(!raf)raf=requestAnimationFrame(frame);
+ // Some embedded browsers throttle frame callbacks while the page is visible.
+ // Race a single timer only during a transition and cancel whichever loses.
+ if(!frameTimer&&!document.hidden&&panels.some(p=>p.anim)){
+  frameTimer=window.setTimeout(()=>{
+   cancelAnimationFrame(raf);
+   frame(performance.now())
+  },42)
+ }
+}
 function dirty(p){p.dirty=true;later()}
 const travelMs=1540;
 function moveParts(p){
@@ -1144,19 +1154,19 @@ function moveParts(p){
    toYaw:fit?Math.sign(p.yaw)*.52:p.yaw,toEl:fit?.32:p.el
   }:null;
   if(camera)p.preset=2;
-  p.anim={last:performance.now(),elapsed:0,target:Number(p.open),camera};
+  p.anim={start:performance.now(),from:p.ex,target:Number(p.open),camera};
  }
  refresh(p)
 }
 function advanceParts(p,stamp){
- const a=p.anim;
- // A slow frame should extend the travel time instead of skipping over parts.
- const dt=limit(stamp-a.last,0,55);
- a.last=stamp;a.elapsed+=dt;
- const step=dt/travelMs*(a.elapsed<100?ease(a.elapsed/100):1);
- p.ex+=limit(a.target-p.ex,-step,step);
+ const a=p.anim,elapsed=Math.max(0,stamp-a.start);
+ // Integrate a 100 ms acceleration ramp analytically. Dropped frames cannot
+ // extend the transition or accumulate rounding errors on a reversal.
+ const distance=(elapsed<100?elapsed*elapsed/200:elapsed-50)/travelMs;
+ const delta=a.target-a.from;
+ p.ex=distance>=abs(delta)?a.target:a.from+Math.sign(delta)*distance;
  if(a.camera){
-  const q=a.camera,t=ease(a.elapsed/480);
+  const q=a.camera,t=ease(elapsed/480);
   p.yaw=q.yaw+(q.toYaw-q.yaw)*t;
   p.el=q.el+(q.toEl-q.el)*t;
   p.zoom=q.zoom+(1-q.zoom)*t;
@@ -1167,6 +1177,7 @@ function advanceParts(p,stamp){
  p.dirty=true
 }
 function frame(stamp){
+ if(frameTimer){window.clearTimeout(frameTimer);frameTimer=0}
  raf=0;
  const dt=lastFrame?Math.min(.18,(stamp-lastFrame)/1000):0;lastFrame=stamp;
  if(playing&&rpm)theta=mod(theta+dt*rpm*T/3600,T);
