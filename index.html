@@ -72,7 +72,7 @@ button,select,input{font:inherit;color:inherit;cursor:pointer;min-width:0}
 button:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
 button,input,select,summary,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 button,.form-select{border:1px solid #3c5163;background:var(--control);border-radius:10px;font-weight:550;min-height:40px;padding:8px 13px;transition:background .14s,color .14s}
-button:hover,.form-select:hover{background:#2b3f4f}
+button:hover,.form-select:hover{background-color:#2b3f4f}
 button:disabled{opacity:.42;cursor:default}
 .btn[aria-pressed=true]{color:var(--mint);border-color:#408779;background:#1a3e40}
 .btn-primary{background:var(--mint);color:#082825;border-color:transparent;min-width:98px}
@@ -96,6 +96,18 @@ input[type=range]{accent-color:var(--mint);width:100%;margin:0;height:25px;displ
 #dynamo-lab .dlpair{gap:16px;align-items:start}
 #dynamo-lab .dlsub{font-size:14px;color:var(--muted-foreground);line-height:1.45;min-height:62px;padding:0 2px}
 #dynamo-lab .machine{font-size:clamp(16px,1.52vw,19px);font-weight:620;letter-spacing:-.025em;min-height:47px}
+/* A color-only cue on the two model selectors. It never moves the controls. */
+@keyframes machine-invite{
+ 0%,100%{
+  background-color:var(--control);border-color:#3c5163;
+  box-shadow:inset 0 0 0 1px #58efdc00,0 0 0 3px #30daca00,0 0 18px #22e1d000;
+ }
+ 50%{
+  background-color:#105357;border-color:#65f9e3;
+  box-shadow:inset 0 0 0 1px #58efdc,0 0 0 3px #30daca40,0 0 18px #22e1d073;
+ }
+}
+#dynamo-lab[data-invite] .machine{animation:machine-invite 1.1s ease-in-out .25s 3}
 #dynamo-lab .dlcan{background-image:radial-gradient(#9fbcd91a .7px,transparent 1px);background-size:15px 15px;border-radius:10px}
 #dynamo-lab .dlrow{margin:5px 0 0}
 #dynamo-lab .dlread{margin-top:5px;padding-top:12px;border-top:1px solid var(--border)}
@@ -126,7 +138,7 @@ footer{padding-top:17px;border-top:1px solid var(--border);margin-top:19px;color
  color:var(--mint);border-color:#408779;background:#17383b;
 }
 #screen-toggle:hover{background:#215054}
-#screen-toggle svg{width:18px;height:18px;flex-shrink:0}
+#screen-toggle svg{width:20px;height:20px;flex-shrink:0}
 #screen-toggle[aria-pressed=false] .shrink,#screen-toggle[aria-pressed=true] .expand{display:none}
 @media(max-width:610px){
  .top .links{order:3;flex-basis:100%;margin:0;gap:18px}
@@ -172,11 +184,14 @@ footer{padding-top:17px;border-top:1px solid var(--border);margin-top:19px;color
 <main>
 <div class="top">
  <div class="brand"><svg aria-hidden="true" viewBox="0 0 42 27"><path d="M1 14H41M21 1V26" fill="none" stroke="currentColor" opacity=".34"/><path d="M1 14C8-1 14-1 21 14S34 29 41 14" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>R1D1 / DYNAMO LAB</div>
- <div class="links"><a href="https://github.com/Denis-Novozhilov/R1D1-Dynamo-Lab">GitHub</a><a href="./index.html?v=2.1" download="R1D1-Dynamo-Lab.html" id="offline-copy">Скачать HTML ↓</a></div>
+ <div class="links"><a href="https://github.com/Denis-Novozhilov/R1D1-Dynamo-Lab">GitHub</a><a href="./index.html?v=2.2" download="R1D1-Dynamo-Lab.html" id="offline-copy">Скачать HTML ↓</a></div>
  <button type="button" id="screen-toggle" aria-pressed="false" aria-controls="dynamo-lab">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
    <path class="expand" d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/>
-   <path class="shrink" d="M9 3v6H3m18 0h-6V3M3 15h6v6m6 0v-6h6"/>
+   <g class="shrink">
+    <path d="M8 8V4.5A1.5 1.5 0 0 1 9.5 3h10A1.5 1.5 0 0 1 21 4.5v10a1.5 1.5 0 0 1-1.5 1.5H16"/>
+    <rect x="3" y="8" width="13" height="13" rx="1.5"/>
+   </g>
   </svg>
   <span>На весь экран</span>
  </button>
@@ -185,7 +200,7 @@ footer{padding-top:17px;border-top:1px solid var(--border);margin-top:19px;color
 <details class="guide">
  <summary>Управление и три опыта</summary>
  <p>В режиме «На весь экран» кнопка «Свернуть» остаётся справа вверху. Выйти можно также клавишей Esc.</p>
- <p>Нажмите «Разобрать» и проследите за крышками, контактами и внутренними узлами. Нажатие «Собрать» во время движения сразу меняет его направление.</p>
+ <p>Нажмите «Разобрать». За 1,6 секунды детали плавно разъедутся вдоль вала. Нажать «Собрать» можно в любой момент, даже в середине разборки.</p>
  <label class="form-check"><input id="animate-parts" type="checkbox" checked>Плавная разборка и сборка</label>
  <p>Потяните за модель, чтобы повернуть её. Сводите и разводите пальцы для изменения масштаба. На компьютере используйте Shift и колёсико мыши. Двойное касание вернёт исходный вид.</p>
  <p>Касание осциллограммы останавливает время и задаёт угол ротора. Каждая шкала показывает один электрический период в миллисекундах. Нажмите на название кривой, чтобы скрыть её или вернуть.</p>
@@ -263,10 +278,9 @@ const turns=(i)=>specs[i][2],kind=i=>specs[i][3],field=i=>i===7||i===8;
 const colls=i=>i===0||i===5;
 const colors=['var(--viz-series-1)','var(--viz-series-2)','var(--viz-series-3)','var(--viz-series-4)','var(--viz-series-5)'];
 let rpm=600,theta=45*D,playing=false,panels=[],lastFrame=0,raf=0;
-const motion=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
 const animateParts=document.getElementById('animate-parts');
-animateParts.checked=!motion.matches;
-motion.addEventListener?.('change',ev=>{animateParts.checked=!ev.matches});
+// This movement is the experiment itself. Only the user's checkbox disables it.
+animateParts.checked=true;
 function signal(i,t){
  const k=kind(i);
  if(k==='dc'||k==='ac')return [sin(t),abs(sin(t))];
@@ -664,12 +678,10 @@ function ease(x){
 }
 function transform(p,width,height){
  const yaw=p.yaw,el=p.el,c=cos(yaw),s=sin(yaw),u=cos(el),v=sin(el);
- let lo=1e4,hi=-1e4,top=1e4,bot=-1e4;
  const ex=p.detail==='all'?p.ex:0;
- // Use one reversible timeline for every rigid group and its callouts.
- const covers=ease(ex/.82),contacts=ease((ex-.10)/.82),core=ease((ex-.18)/.82);
- const offset=o=>o.shift*(o.role==='h'?covers:o.role==='e'?contacts:core);
- for(const o of p.model.geo){
+ function fit(open){
+  let lo=Infinity,hi=-Infinity,top=Infinity,bot=-Infinity;
+  for(const o of p.model.geo){
    if(!present(o,p))continue;
    if(!o.extent){
     let b=[99,-99,0,99,-99,99,-99];
@@ -681,7 +693,7 @@ function transform(p,width,height){
     o.extent=b
    }
    const [a,b,r,y0,y1,z0,z1]=o.extent;
-   const dx=offset(o),x0=a+dx,x1=b+dx;
+   const dx=o.shift*open,x0=a+dx,x1=b+dx;
    const t1=c*x0,t2=c*x1,h1=v*s*x0,h2=v*s*x1;
    let sw=abs(s)*r,sh=Math.hypot(v*c,u)*r;
    if(o.rot||o.role==='h'){
@@ -692,19 +704,24 @@ function transform(p,width,height){
     top=Math.min(top,Math.min(h1,h2)-u*y1+Math.min(v*c*z0,v*c*z1));
     bot=Math.max(bot,Math.max(h1,h2)-u*y0+Math.max(v*c*z0,v*c*z1))
    }
+  }
+  const scale=p.zoom*Math.min((width-18)/(hi-lo),(height-73)/(bot-top));
+  return {scale,ox:width*.5-(lo+hi)*.5*scale,oy:height*.5-(top+bot)*.5*scale-2}
  }
- let scale=Math.min((width-18)/(hi-lo),(height-73)/(bot-top));
- scale*=p.zoom;
- const ox=width*.5-(lo+hi)*.5*scale,oy=height*.5-(top+bot)*.5*scale-2;
+ // Interpolate the two camera fits along with the axial offsets. Auto-fitting
+ // every intermediate pose would make the lids stop abruptly at the edges.
+ const from=fit(ex===1?1:0),to=ex>0&&ex<1?fit(1):from;
+ const mix=(a,b)=>a+(b-a)*ex;
+ const scale=mix(from.scale,to.scale),ox=mix(from.ox,to.ox),oy=mix(from.oy,to.oy);
  function matrix(o){
-  const a=o.rot&&!(p.cut&&o.window)?theta:0,q=cos(a),d=sin(a),dx=offset(o);
-  return [c,-s*d,-s*q, v*s,-u*q+v*c*d,u*d+v*c*q, u*s,v*q+u*c*d,-v*d+u*c*q,ox+scale*c*dx,oy+scale*v*s*dx,dx*u*s*scale];
+  const a=o.rot&&!(p.cut&&o.window)?theta:0,q=cos(a),d=sin(a),dx=o.shift*ex*to.scale;
+  return [c,-s*d,-s*q, v*s,-u*q+v*c*d,u*d+v*c*q, u*s,v*q+u*c*d,-v*d+u*c*q,ox+c*dx,oy+v*s*dx,dx*u*s];
  }
  function project(obj){
   const M=matrix(obj.group),[x,y,z]=obj.pos;
   return [M[9]+scale*(M[0]*x+M[1]*y+M[2]*z),M[10]+scale*(M[3]*x+M[4]*y+M[5]*z)]
  }
- return {scale,ox,oy,matrix,project,ex,lo,hi,top,bot}
+ return {scale,ox,oy,matrix,project,ex}
 }
 function mesh(p,tr,fast){
  // Bound software rasterization work during motion. Text is always drawn at full resolution.
@@ -730,6 +747,11 @@ function mesh(p,tr,fast){
     if(a>PI/2-da&&a<PI/2+da){clip=-1;threshold=PI/2-a}
   }
   let ox=m[9]*ratio,oy=m[10]*ratio,oz=m[11]*ratio;
+  // Axial translation and uniform zoom leave the lighting of rigid parts unchanged.
+  const prior=o.lightMatrix;
+  const reuse=o.lightPalette===pal&&prior&&prior[0]===m[0]&&prior[1]===m[1]&&prior[2]===m[2]&&
+   prior[3]===m[3]&&prior[4]===m[4]&&prior[5]===m[5]&&prior[6]===m[6]&&prior[7]===m[7]&&prior[8]===m[8];
+  o.lightMatrix=m;o.lightPalette=pal;
   for(let a=0,b=0;a<v.length;a+=7,b+=6){
    let x=v[a],y=v[a+1],z=v[a+2];
    if(clip){const u=a/7*2;if((o.ar[u]-threshold)*clip>0){
@@ -738,6 +760,7 @@ function mesh(p,tr,fast){
    s[b]=ox+sc*(m[0]*x+m[1]*y+m[2]*z);
    s[b+1]=oy+sc*(m[3]*x+m[4]*y+m[5]*z);
    s[b+2]=oz+sc*(m[6]*x+m[7]*y+m[8]*z);
+   if(reuse)continue;
    x=v[a+3];y=v[a+4];z=v[a+5];
    const X=m[0]*x+m[1]*y+m[2]*z,Y=m[3]*x+m[4]*y+m[5]*z,Z=m[6]*x+m[7]*y+m[8]*z;
    const material=v[a+6],color=base[material];
@@ -1140,7 +1163,7 @@ function later(){
  }
 }
 function dirty(p){p.dirty=true;later()}
-const travelMs=1540;
+const travelMs=1600;
 function moveParts(p){
  const fit=abs(cos(p.yaw))<.45,zoomOut=p.zoom>1.05;
  p.detail='all';p.open=!p.open;
@@ -1154,17 +1177,18 @@ function moveParts(p){
    toYaw:fit?Math.sign(p.yaw)*.52:p.yaw,toEl:fit?.32:p.el
   }:null;
   if(camera)p.preset=2;
-  p.anim={start:performance.now(),from:p.ex,target:Number(p.open),camera};
+  const target=Number(p.open);
+  const duration=Math.max(300,travelMs*Math.sqrt(abs(target-p.ex)));
+  p.anim={start:performance.now(),from:p.ex,target,duration,camera};
  }
  refresh(p)
 }
 function advanceParts(p,stamp){
  const a=p.anim,elapsed=Math.max(0,stamp-a.start);
- // Integrate a 100 ms acceleration ramp analytically. Dropped frames cannot
- // extend the transition or accumulate rounding errors on a reversal.
- const distance=(elapsed<100?elapsed*elapsed/200:elapsed-50)/travelMs;
- const delta=a.target-a.from;
- p.ex=distance>=abs(delta)?a.target:a.from+Math.sign(delta)*distance;
+ // Symmetric ease-in-out with zero speed at both ends, even after a reversal.
+ const t=Math.min(1,elapsed/a.duration);
+ const eased=(1-cos(PI*t))*.5;
+ p.ex=t===1?a.target:a.from+(a.target-a.from)*eased;
  if(a.camera){
   const q=a.camera,t=ease(elapsed/480);
   p.yaw=q.yaw+(q.toYaw-q.yaw)*t;
@@ -1364,6 +1388,14 @@ function mount(i){
  }
 }
 mount(0);mount(1);
+function inviteSelection(){
+ if(document.hidden){
+  document.addEventListener('visibilitychange',inviteSelection,{once:true});
+  return
+ }
+ root.setAttribute('data-invite','')
+}
+window.addEventListener('load',inviteSelection,{once:true});
 // Expand the whole page, keeping both instruments in the same scrolling document.
 const screenButton=document.getElementById('screen-toggle');
 const home=screenButton.parentNode,toolbar=$('.dlbar'),page=document.documentElement;
