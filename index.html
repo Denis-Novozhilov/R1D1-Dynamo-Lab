@@ -1,0 +1,1256 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101820">
+<meta name="description" content="Сравните десять электрических машин в режиме генератора. Поворачивайте ротор, разбирайте конструкцию и наблюдайте за напряжением на осциллографе.">
+<title>Двигатели и генераторы · R1D1 Dynamo Lab</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='11' fill='%2315202b'/%3E%3Cpath d='M4 24Q14 0 24 24T44 24' stroke='%237ae3d3' stroke-width='4' fill='none'/%3E%3C/svg%3E">
+<style>
+
+#dynamo-lab{--s:var(--font-size-base,14px);display:grid;gap:var(--s);min-width:0;container-type:inline-size}
+#dynamo-lab .dlpair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(var(--s)*1.5)}
+#dynamo-lab .dlbar{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);align-items:center;gap:var(--s)}
+#dynamo-lab .dlpane{display:flex;flex-direction:column;gap:calc(var(--s)*.54);min-width:0}
+#dynamo-lab .dlparams{display:grid;gap:calc(var(--s)*.25);min-width:0}
+#dynamo-lab .dlrow{display:flex;gap:calc(var(--s)*.4);align-items:center;justify-content:space-between;flex-wrap:wrap}
+#dynamo-lab .dlcap{display:flex;align-items:center;justify-content:space-between;gap:calc(var(--s)*.5)}
+#dynamo-lab .dlcan{width:100%;display:block;touch-action:none;user-select:none;cursor:grab}
+#dynamo-lab .dlcan:active{cursor:grabbing}
+#dynamo-lab .dlholder{min-width:0;position:relative}
+#dynamo-lab .dlgraph{display:block;width:100%;touch-action:pan-y;overflow:visible}
+#dynamo-lab .dlgraph text{font-size:12px;fill:var(--foreground);font-variant-numeric:tabular-nums}
+#dynamo-lab .dllegend{display:flex;align-items:center;gap:calc(var(--s)*.65);flex-wrap:wrap}
+#dynamo-lab .dllegend button{appearance:none;display:inline-flex;align-items:center;gap:calc(var(--s)*.32);background:transparent;color:inherit;border:0;padding:0;min-height:26px;font:inherit}
+#dynamo-lab .dllegend button[aria-pressed=false]{opacity:.60;text-decoration:line-through}
+#dynamo-lab .dlswatch{width:calc(var(--s)*.92);height:3px;display:inline-block}
+#dynamo-lab .dlstatus{font-variant-numeric:tabular-nums;display:flex;gap:calc(var(--s)*.48);align-items:baseline;flex-wrap:wrap;justify-content:space-between}
+#dynamo-lab .dlform{display:flex;flex-wrap:wrap;gap:calc(var(--s)*.5);align-items:center}
+#dynamo-lab .dlpick{min-width:0;flex:1}
+#dynamo-lab .dlsub{min-height:calc(var(--s)*3.95)}
+#dynamo-lab .dlread{display:grid;gap:calc(var(--s)*.22)}
+#dynamo-lab .dlsecond{display:none}
+#dynamo-lab .dlfoot{display:flex;justify-content:space-between;align-items:baseline;gap:calc(var(--s)*.5);flex-wrap:wrap}
+@media(pointer:coarse){#dynamo-lab .dllegend button{min-height:44px}}
+@container(max-width:690px){#dynamo-lab .dlpair{grid-template-columns:minmax(0,1fr)}#dynamo-lab .dlsub{min-height:0}#dynamo-lab .dlsecond{display:block}}
+@container(max-width:520px){#dynamo-lab .dlbar{grid-template-columns:1fr 1fr;gap:calc(var(--s)*.65)}#dynamo-lab .dlbar>div:first-child{grid-column:1/-1}}
+@media(max-width:690px){#dynamo-lab .dlpair{grid-template-columns:minmax(0,1fr)}#dynamo-lab .dlsub{min-height:0}#dynamo-lab .dlsecond{display:block}}
+@media(max-width:520px){#dynamo-lab .dlbar{grid-template-columns:1fr 1fr;gap:calc(var(--s)*.65)}#dynamo-lab .dlbar>div:first-child{grid-column:1/-1}}
+
+
+:root{
+ color-scheme:dark;--background:#17222d;--foreground:#eff6fc;--muted-foreground:#afc0d0;--border:#334553;
+ --font-size-base:15px;--blue:#4195ed;--red:#f46852;--orange:#ff8c35;--yellow:#ffc24b;--green:#32bc7d;
+ --viz-series-1:#75b9ff;--viz-series-2:#ffa75e;--viz-series-3:#68dec4;--viz-series-4:#f68ccf;--viz-series-5:#c7acfa;
+ --mint:#77e4ce;--control:#21303e;--deep:#101820;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+ font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+ background:var(--deep);color:var(--foreground);-webkit-text-size-adjust:100%;text-size-adjust:100%;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(ellipse at 18% 0%,#1d3343 0%,transparent 42%),var(--deep);min-height:100vh}
+main{width:min(1240px,100%);margin:0 auto;padding:24px clamp(12px,3vw,40px) max(env(safe-area-inset-bottom),24px)}
+header,.top,.viz-row,footer,.form-check{display:flex;align-items:center}
+header,footer,.top{justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{margin:0 0 21px}
+.top{margin-bottom:20px}
+.brand{font:600 13px var(--mono);letter-spacing:.115em;color:var(--mint);display:inline-flex;align-items:center;gap:9px}
+.brand svg{height:27px;width:42px}
+h1{font-size:clamp(23px,3.8vw,40px);line-height:1.13;letter-spacing:-.043em;font-weight:650;margin:0}
+p{margin:6px 0 0}
+a{color:var(--mint);text-decoration:none}
+a:hover{text-decoration:underline}
+.links{display:flex;gap:18px;font-size:14px}
+.links a{color:var(--muted-foreground)}
+.guide{margin-bottom:16px}
+summary{cursor:pointer;list-style-position:inside;color:var(--mint);font-size:14px;width:fit-content;padding:6px 0}
+.guide[open]{background:var(--background);padding:10px 18px 16px;border:1px solid var(--border);border-radius:14px}
+.guide strong{color:var(--foreground)}
+.guide p{max-width:90ch;color:var(--muted-foreground);font-size:14px;margin:9px 0}
+button,select,input{font:inherit;color:inherit;cursor:pointer;min-width:0}
+button:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+button,input,select,summary,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button,.form-select{border:1px solid #3c5163;background:var(--control);border-radius:10px;font-weight:550;min-height:40px;padding:8px 13px;transition:background .14s,color .14s}
+button:hover,.form-select:hover{background:#2b3f4f}
+button:disabled{opacity:.42;cursor:default}
+.btn[aria-pressed=true]{color:var(--mint);border-color:#408779;background:#1a3e40}
+.btn-primary{background:var(--mint);color:#082825;border-color:transparent;min-width:98px}
+.btn-primary:hover{background:#a4f5e4}
+#dlgo::before{content:"";display:inline-block;width:0;height:0;border-left:9px solid currentColor;border-top:6px solid transparent;border-bottom:6px solid transparent;margin-right:8px;vertical-align:-1px}
+#dlgo[aria-label="Остановить время"]::before{width:4px;height:12px;border:0;border-left:3px solid currentColor;border-right:3px solid currentColor}
+.text-muted{color:var(--muted-foreground)}
+.text-small{font-size:13px}
+.tabular-nums,.readvi,.hz{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.viz-row{flex-wrap:wrap;gap:8px}
+.form-select{width:100%;display:block;padding-right:30px;text-overflow:ellipsis;appearance:none;background-image:linear-gradient(45deg,transparent 50%,#a7c2d7 50%),linear-gradient(135deg,#a7c2d7 50%,transparent 50%);background-size:6px 6px;background-position:calc(100% - 17px) 51%,calc(100% - 11px) 51%;background-repeat:no-repeat}
+select option{background:var(--background);color:var(--foreground)}
+.form-check{gap:7px;min-height:40px;cursor:pointer;white-space:normal}
+input[type=checkbox]{width:17px;height:17px;accent-color:var(--mint);margin:0;flex-shrink:0}
+input[type=range]{accent-color:var(--mint);width:100%;margin:0;height:25px;display:block}
+.tooltip{z-index:5;pointer-events:none;color:var(--foreground);background:#0b141eea;border:1px solid var(--border);border-radius:9px;padding:8px 11px;box-shadow:0 3px 14px #0002;font:12px/1.55 var(--mono)}
+#dynamo-lab .dlbar{padding:12px 19px;background:#1c2a36;border:1px solid #35495a;border-radius:15px;box-shadow:0 8px 21px #0002;gap:clamp(15px,3vw,46px)}
+#dynamo-lab .dlpane{padding:18px;border:1px solid #344552;border-radius:18px;background:var(--background);box-shadow:0 8px 20px #0001}
+#dynamo-lab .dlcap{font-size:14px}
+#dynamo-lab .dlcap .tabular-nums{color:var(--mint)}
+#dynamo-lab .dlpair{gap:16px;align-items:start}
+#dynamo-lab .dlsub{font-size:14px;color:var(--muted-foreground);line-height:1.45;min-height:62px;padding:0 2px}
+#dynamo-lab .machine{font-size:clamp(16px,1.52vw,19px);font-weight:620;letter-spacing:-.025em;min-height:47px}
+#dynamo-lab .dlcan{background-image:radial-gradient(#9fbcd91a .7px,transparent 1px);background-size:15px 15px;border-radius:10px}
+#dynamo-lab .dlrow{margin:5px 0 0}
+#dynamo-lab .dlread{margin-top:5px;padding-top:12px;border-top:1px solid var(--border)}
+#dynamo-lab .readvi{color:var(--viz-series-4);font-weight:600;letter-spacing:-.035em}
+#dynamo-lab .hz,#dynamo-lab .flow{color:var(--muted-foreground)}
+#dynamo-lab .dlform+.excitation{font-size:13px}
+#dynamo-lab .dllegend button{min-height:30px}
+#dynamo-lab .dllegend button:hover{color:var(--mint)}
+#dynamo-lab .dlfoot{color:var(--muted-foreground)}
+#dynamo-lab .dlgraph{cursor:crosshair}
+#dynamo-lab .dlstatus{font-size:14px}
+#dynamo-lab .dlstatus.text-small{font-size:13px}
+footer{padding-top:17px;border-top:1px solid var(--border);margin-top:19px;color:var(--muted-foreground);font-size:13px}
+.hint{color:#bfd1df;font-size:clamp(13px,1.5vw,15px)}
+@media(max-width:930px){#dynamo-lab .dlpane{padding:13px}.btn{font-size:14px;padding:8px 11px}#dynamo-lab .dlbar{padding:10px 13px;gap:15px}#dynamo-lab .dlsub{min-height:81px}}
+@media(max-width:768px){main{padding-top:15px}.top{margin-bottom:13px}.brand{font-size:11px;gap:6px}.brand svg{height:21px;width:30px}.links{font-size:12px;gap:12px}header{margin-bottom:6px}.guide{margin-bottom:10px}#dynamo-lab .dlsub{min-height:0}#dynamo-lab .dlpane{padding:12px;border-radius:14px}#dynamo-lab .dlbar{gap:8px;padding:10px 12px}#dynamo-lab .dlbar .viz-row{justify-content:space-between}#dynamo-lab .dlbar .dlcap{font-size:13px}.form-select{font-size:16px}.form-check{font-size:14px}.btn-primary{min-width:88px}#dynamo-lab .dlrow .btn{padding:8px 10px}#dynamo-lab .dlstatus{font-size:14px}#dynamo-lab .dllegend{column-gap:13px;row-gap:0}#dynamo-lab .dlstatus.text-small{font-size:12px}}
+@media(max-width:410px){main{padding-left:9px;padding-right:9px}#dynamo-lab .dlbar .text-small{font-size:12px}#dynamo-lab .dlpane{padding:10px}#dynamo-lab .dlrow .btn{padding:7px 9px;font-size:13px}#dynamo-lab .dlcap .tabular-nums{font-size:12px}#dynamo-lab .dlform .machine{font-size:15px}.links{gap:9px}.brand{letter-spacing:.06em}.dlrow .viz-row{gap:5px}#dynamo-lab .dlsub{font-size:13px}}
+@media(max-width:360px){.top{gap:6px}.links a:first-child{display:none}.form-select{font-size:14px}.btn-primary{min-width:76px}#dynamo-lab .dlbar .text-small{font-size:11px}#dynamo-lab .dlbar .viz-row{gap:4px}#dynamo-lab .dlstatus{font-size:13px}}
+@media(pointer:coarse){button,.form-select,.form-check{min-height:44px}#dynamo-lab .dllegend button{min-height:44px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<div class="top">
+ <div class="brand"><svg aria-hidden="true" viewBox="0 0 42 27"><path d="M1 14H41M21 1V26" fill="none" stroke="currentColor" opacity=".34"/><path d="M1 14C8-1 14-1 21 14S34 29 41 14" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>R1D1 / DYNAMO LAB</div>
+ <div class="links"><a href="https://github.com/Denis-Novozhilov/R1D1-Dynamo-Lab">GitHub</a><a href="./index.html" download="R1D1-Dynamo-Lab.html" id="offline-copy">Скачать HTML ↓</a></div>
+</div>
+<header><div><h1>Двигатели и генераторы</h1><p class="hint">Сравните две из десяти машин. Запустите валы и проследите за напряжением на выходе.</p></div></header>
+<details class="guide">
+ <summary>Управление и три опыта</summary>
+ <p>Потяните за модель, чтобы повернуть её. Сводите и разводите пальцы для изменения масштаба. На компьютере используйте Shift и колёсико мыши. Двойное касание вернёт исходный вид.</p>
+ <p>Касание осциллограммы останавливает время и задаёт угол ротора. Каждая шкала показывает один электрический период в миллисекундах. Нажмите на название кривой, чтобы скрыть её или вернуть.</p>
+ <p><strong>01 и 04 · Коллектор или кольца.</strong> Выберите «Контакты и схема» на обеих моделях. Поворачивайте валы с шагом 15°. Следите, какая щётка соединена с концом рамки после половины оборота.</p>
+ <p><strong>02 и 03 · Три фазы.</strong> Сравните форму фазных напряжений. U, V, W обозначают выводы, N — внутреннюю нейтраль. Выберите U−V для измерения между клеммами. Мост подключает к нагрузке самую положительную и самую отрицательную фазы.</p>
+ <p><strong>07 и 08 · Откуда берётся поле.</strong> Отключите возбуждение у модели 08. В модели 07 поле создают постоянные магниты. Снимите отметку «10 Ом», чтобы разомкнуть цепь нагрузки и сравнить ток с напряжением.</p>
+</details>
+<noscript>Включите JavaScript в браузере для работы с моделями.</noscript>
+<div id="dynamo-lab" lang="ru">
+
+<div class="dlbar">
+ <div class="viz-row">
+   <button class="btn btn-primary" type="button" id="dlgo">Пуск</button>
+   <button class="btn" type="button" id="dlstep" aria-label="Повернуть валы на 15 градусов">+15°</button>
+   <span class="text-small text-muted">Замедление ×60</span>
+ </div>
+ <div class="dlparams"><label class="dlcap" for="dlrpm"><span>Вал</span><span id="dlrpmout" class="tabular-nums">600 об/мин</span></label>
+ <input id="dlrpm" class="form-range" type="range" min="0" max="1200" step="30" value="600" aria-label="Обороты в минуту"></div>
+ <div class="dlparams"><label class="dlcap" for="dlangle">Угол <span id="dlangleout" class="tabular-nums">45°</span></label>
+ <input id="dlangle" class="form-range" type="range" min="0" max="360" step="1" value="45" aria-label="Угол обоих валов"></div>
+</div>
+<div class="dlpair"></div>
+<div class="dlfoot text-small text-muted"><span>Учебная модель · пик фазной ЭДС 6 В при 600 об/мин</span><span>Идеальные диоды · без сглаживания</span></div>
+<template id="dlpanel">
+  <section class="dlpane">
+    <div class="dlform"><label class="dlpick"><select class="form-select machine" aria-label="Тип машины"></select></label></div>
+    <div class="dlsub text-small" aria-live="polite"></div>
+    <div class="dlholder"><canvas class="dlcan" role="img"></canvas></div>
+    <div class="dlrow">
+      <div class="viz-row"><button type="button" class="btn explode" aria-pressed="false">Разобрать</button>
+      <button type="button" class="btn cut" aria-pressed="true">Срез ¼</button></div>
+      <button type="button" class="btn view" aria-label="Сменить ракурс">С торца</button>
+    </div>
+    <div class="dlform">
+      <label class="dlpick"><select class="form-select detail" aria-label="Рассмотреть часть машины">
+       <option value="all">Вся машина</option><option value="e">Контакты и схема</option><option value="r">Ротор отдельно</option><option value="s">Статор отдельно</option>
+      </select></label>
+      <label class="form-check">
+        <input type="checkbox" class="form-check-input load" checked><span class="form-check-label">10 Ом</span>
+      </label>
+    </div>
+    <div class="excitation" hidden><label class="form-check"><input class="form-check-input excite" type="checkbox" checked><span class="form-check-label">Питание обмотки возбуждения F+ / F−</span></label></div>
+    <div class="dlschematic" hidden><canvas class="dlcircuit" role="img" style="display:block;width:100%;height:166px"></canvas></div>
+    <div class="dlread">
+      <div class="dlstatus"><span class="pathway"></span><span class="readvi"></span></div>
+      <div class="dlstatus text-small"><span class="flow"></span><span class="hz"></span></div>
+    </div>
+    <div class="dlholder">
+      <svg class="dlgraph" role="img"></svg>
+      <div class="tooltip" role="tooltip" hidden></div>
+    </div>
+    <div class="dllegend text-small"></div>
+  </section>
+</template>
+<script>
+(()=>{
+'use strict';
+const root=document.getElementById('dynamo-lab');
+const $=s=>root.querySelector(s),PI=Math.PI,T=2*PI,D=PI/180,cos=Math.cos,sin=Math.sin,abs=Math.abs;
+const limit=(v,a,b)=>Math.max(a,Math.min(v,b)),mod=(x,m)=>((x%m)+m)%m;
+const fmt=(x,n=1)=>(Math.abs(x)<.5*Math.pow(.1,n)?0:x).toFixed(n).replace('.',',').replace('-','−');
+const specs=[
+ ['Коллекторный · 1 рамка','Щётки меняют подключение рамки каждые 180°. На выходе обе полуволны направлены вверх.',1,'dc','Коллектор','Рамка','Магниты'],
+ ['Бесколлекторный BLDC','Внешний ротор несёт 8 магнитов. Три фазы сдвинуты на 120° и дают почти трапециевидную ЭДС.',4,'tri','Клеммы','Чашка','Катушки'],
+ ['Трёхфазный · PMSM','Внутри вращаются 4 полюса. Синусоиды трёх обмоток дают шесть пульсаций за электрический период после моста.',2,'tri','Клеммы','Магниты','Статор'],
+ ['Рамка · контактные кольца','Два сплошных кольца сохраняют связь с концами рамки. До моста полярность меняется каждые пол-оборота.',1,'ac','Кольца','Рамка','Магниты'],
+ ['Шаговый · две фазы','Четыре вывода двух независимых обмоток. Сдвиг фаз 90°. Два моста работают на одну нагрузку.',2,'step','Выводы','Магниты','Катушки'],
+ ['Коллекторный · 3 секции','У трёх секций якоря разные углы. Коллектор попеременно подключает секции, уменьшая пульсации.',1,'multi','Ламели','Якорь','Магниты'],
+ ['Дисковый · осевой поток','Два диска с магнитами вращаются по обе стороны плоских катушек. Поток идёт вдоль вала.',4,'tri','Клеммы','Диски','Катушки'],
+ ['Синхронный · возбуждение','Поле создаёт обмотка ротора. Постоянный ток приходит по кольцам F. Три выходные фазы снимаются со статора.',1,'tri','Кольца F','Полюса','Статор'],
+ ['Автомобильный · 3 фазы','Два ряда когтеобразных полюсов охватывают катушку возбуждения. Встроенный мост питает выход B+ и корпус.',6,'tri','Мост','Полюса','Статор'],
+ ['Велосипедная втулка','Вращается оболочка с 12 магнитами. Ось и кольцевая катушка неподвижны. На двух выводах переменное напряжение.',6,'ac','Клеммы','Втулка','Катушка']
+];
+const turns=(i)=>specs[i][2],kind=i=>specs[i][3],field=i=>i===7||i===8;
+const colls=i=>i===0||i===5;
+const colors=['var(--viz-series-1)','var(--viz-series-2)','var(--viz-series-3)','var(--viz-series-4)','var(--viz-series-5)'];
+let rpm=600,theta=45*D,playing=false,panels=[],lastFrame=0,raf=0;
+const motion=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
+function signal(i,t){
+ const k=kind(i);
+ if(k==='dc'||k==='ac')return [sin(t),abs(sin(t))];
+ if(k==='step')return [sin(t),-cos(t),Math.max(abs(sin(t)),abs(cos(t)))];
+ if(k==='multi'){
+   const a=cos(t),b=cos(t-T/3),c=cos(t+T/3);
+   return [a,b,c,Math.max(abs(a),abs(b),abs(c))]
+ }
+ const em=x=>i===1?.7*limit(6/PI*Math.asin(sin(x)),-1,1)+.3*sin(x):sin(x);
+ const a=em(t),b=em(t-T/3),c=em(t+T/3),v=Math.max(a,b,c)-Math.min(a,b,c);
+ return [a,b,c,v];
+}
+function names(i){
+ switch(kind(i)){
+  case 'dc':return ['Рамка','Щётки'];
+  case 'multi':return ['Секция 1','2','3','Щётки'];
+  case 'step':return ['A1−A2','B1−B2','Два моста'];
+  case 'tri':return ['U−N','V−N','W−N',i===8?'B+':'Мост'];
+  default:return ['A−B','Мост'];
+ }
+}
+function route(i,values,load){
+ const out=values[values.length-1],raw=values.slice(0,-1),k=kind(i),max=Math.max(...raw),min=Math.min(...raw);
+ if(!load)return 'Разомкнуто · ток отсутствует';
+ if(out<1e-6)return 'Ток через нагрузку равен нулю';
+ if(k==='dc')return (raw[0]>0?'Ламель 1':'Ламель 2')+' → + → 10 Ом → −';
+ if(k==='multi')return 'Щётка + → 10 Ом → щётка −';
+ let up,down;
+ if(k==='tri'){
+  const list=['U','V','W'];
+  up=list[raw.indexOf(max)];down=list[raw.indexOf(min)];
+ }else if(k==='step'){
+  const j=abs(raw[0])>=abs(raw[1])?0:1,ph=j?'B':'A';
+  up=ph+(raw[j]>0?'1':'2');down=ph+(raw[j]>0?'2':'1');
+ }else{up=raw[0]>0?'A':'B';down=raw[0]>0?'B':'A'}
+ return up+' → + → 10 Ом → − → '+down;
+}
+// GEOMETRY
+// Coordinates in the machine. The shaft is the x axis, a positive angle carries +y toward +z.
+const polar=(x,r,a)=>[x,r*cos(a),r*sin(a)];
+function radial(x,r,a,z=0){return [x,r*cos(a)-z*sin(a),r*sin(a)+z*cos(a)]}
+const plus=(a,b)=>a.map((x,i)=>x+b[i]),minus=(a,b)=>a.map((x,i)=>x-b[i]),mul=(a,n)=>a.map(x=>x*n);
+function cross(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]}
+function unit(a){return mul(a,1/(Math.hypot(...a)||1))}
+const steel=0,dark=1,bright=2,copper=3,north=4,south=5,ins=6,brass=7,paint=8,iron=9,wire=10;
+const c1=.53,c2=c1+PI/2;
+function buildModel(i){
+ const geo=[],tags=[],pins=[];
+ let g;
+ const hub=i===9,ext=i===1||hub,disc=i===6,loop=i===0||i===3,dc=colls(i),end=loop||dc||field(i);
+ const left=disc?-.69:-1.22,right=disc?.69:end?1.64:1.22;
+ const x0=disc?-.08:end?-.21:0,L=disc?.56:end?.92:1.07,innerShift=-1.81,outerShift=1.09;
+ const rotorShift=ext?outerShift:innerShift,statorShift=ext?innerShift:outerShift,mid=ext?'r':'s';
+ function part(role,shift,rot=false,hide=0,also=''){
+   g={role,shift,rot,hide,also,v:[],ix:[]};geo.push(g)
+ }
+ function mark(txt,pos,k){tags.push({txt,pos,group:g,k})}
+ function vert(p,n,m){const j=g.v.length/7;g.v.push(p[0],p[1],p[2],n[0],n[1],n[2],m);return j}
+ function quad(a,b,c,d){g.ix.push(a,b,c,a,c,d)}
+ function flat(v,m){
+  const n=unit(cross(minus(v[1],v[0]),minus(v[2],v[0])));
+  const jj=v.map(p=>vert(p,n,m));for(let j=2;j<jj.length;j++)g.ix.push(jj[0],jj[j-1],jj[j])
+ }
+ function lathe(profile,m,a=0,b=T,n=0){
+  const count=n||Math.max(3,Math.ceil((b-a)*7.8));
+  const cs=[],sn=[];
+  for(let j=0;j<=count;j++){let v=a+(b-a)*j/count;cs.push(cos(v));sn.push(sin(v))}
+  for(let k=0;k<profile.length;k++){
+   const [x,r]=profile[k],[y,s]=profile[(k+1)%profile.length];
+   if((r===0&&s===0)||(x===y&&r===s))continue;
+   const len=Math.hypot(y-x,r-s),nx=(r-s)/len,nr=(y-x)/len;
+   let j0,j1;
+   for(let j=0;j<=count;j++){
+    const norm=[nx,nr*cs[j],nr*sn[j]];
+    const v0=vert([x,r*cs[j],r*sn[j]],norm,m),v1=vert([y,s*cs[j],s*sn[j]],norm,m);
+    if(j)quad(j0,j1,v1,v0);j0=v0;j1=v1
+   }
+  }
+  if(b-a<T-.00001){
+    flat(profile.map(p=>polar(...p,a)),m);
+    flat(profile.slice().reverse().map(p=>polar(...p,b)),m)
+  }
+ }
+ function band(x,y,r,R,m,a=0,b=T,bevel=0,n=0){
+  const h=Math.min(bevel,(R-r)*.44,(y-x)*.44);
+  lathe(h?[[x,R-h],[x+h,R],[y-h,R],[y,R-h],[y,r],[x,r]]:[[x,R],[y,R],[y,r],[x,r]],m,a,b,n)
+ }
+ function cutBand(x,y,r,R,m,h=0){
+   band(x,y,r,R,m,c2,T+c1,h);
+   let old=g;part(old.role,old.shift,old.rot,1,old.also);band(x,y,r,R,m,c1,c2,h);g=old
+ }
+ function box(x,y,a,X,Y,Z,m,tan=0){
+  const p=[];
+  for(let k=0;k<8;k++)p.push(radial(x+((k&1)?.5:-.5)*X,y+((k&2)?.5:-.5)*Y,a,tan+((k&4)?.5:-.5)*Z));
+  for(let v of [[0,4,6,2],[1,3,7,5],[0,1,5,4],[2,6,7,3],[0,2,3,1],[4,5,7,6]])flat(v.map(j=>p[j]),m)
+ }
+ function pipe(path,r,m,n=7,closed=false){
+   let normal,prev,first;
+   for(let j=0;j<path.length;j++){
+    let d=unit(minus(path[j===path.length-1?(closed?0:j):j+1],path[j===0?(closed?path.length-1:0):j-1]));
+    if(!normal)normal=abs(d[1])<.84?[0,1,0]:[0,0,1];
+    const u=unit(cross(d,normal));normal=unit(cross(u,d));
+    const p=path[j],vs=[];
+    for(let k=0;k<n;k++){
+      const a=T*k/n,nn=plus(mul(u,cos(a)),mul(normal,sin(a)));
+      vs.push(vert(plus(p,mul(nn,r)),nn,m))
+    }
+    if(j)for(let k=0;k<n;k++)quad(prev[k],prev[(k+1)%n],vs[(k+1)%n],vs[k]);
+    if(!j)first=vs;prev=vs
+   }
+   if(closed)for(let k=0;k<n;k++)quad(prev[k],prev[(k+1)%n],first[(k+1)%n],first[k]);
+   else for(let j=1;j<n-1;j++)g.ix.push(first[0],first[j+1],first[j],prev[0],prev[j],prev[j+1])
+ }
+ function coil(a,x,y,w,h,r,m=copper,axis=0){
+   const d=Math.min(w,h)*.47,arr=[];
+   for(let j=0;j<4;j++)for(let k=0;k<=3;k++){
+    const t=(j+k/3)*PI/2,u=(j===0||j===3?1:-1)*(w-d)+d*cos(t),v=(j<2?1:-1)*(h-d)+d*sin(t);
+    arr.push(axis?radial(x,y+u,a,v):radial(x+u,y,a,v))
+   }
+   pipe(arr,r,m,7,true)
+ }
+ function ringWire(x,r,w,m=copper){
+  const a=[];for(let j=0;j<30;j++)a.push(polar(x,r,T*j/30));pipe(a,w,m,6,true)
+ }
+ function washer(x,r,l,m){band(x-l/2,x+l/2,.137,r,m,0,T,.017,32)}
+ function cap(x,sign,rot=false){
+  const y=x+sign*.13,a=Math.min(x,y),b=Math.max(x,y);
+  part('h',sign<0?-3.98:3.37,rot);g.window=rot;
+  cutBand(a,b,1.008,1.235,steel,.025);
+  band(a-.025,b+.025,.30,.42,paint,0,T,.019);
+  band(a-.054,b+.054,.145,.32,bright,0,T,.023,36);
+  band(a-.061,b+.061,.196,.275,dark,0,T,0,36);
+  const spokes=i===8?12:i===4?4:6;
+  for(let k=0;k<spokes;k++){
+    const t=T*(k+.5)/spokes;
+    part('h',sign<0?-3.98:3.37,rot,(t>c1&&t<c2)?1:0);g.window=rot;
+    const frac=(i===8?.35:loop?.5:.58)*PI/spokes;
+    band(a+.012,b-.012,.393,1.04,paint,t-frac,t+frac,.012,5);
+    if(k%2===0||spokes<=6){
+     const p=polar(y,1.117,t);
+     pipe([p,[y+.04*sign,p[1],p[2]]],.058,bright,8);
+     box(y+.046*sign,1.117,t,.015,.069,.069,iron);
+     box(y+.055*sign,1.117,t,.007,.054,.012,bright)
+    }
+  }
+ }
+ // Shaft, keyway, shoulders and bearing shields.
+ part(hub?'s':'r',innerShift,!hub);
+ const xshaft=hub?-2.09:disc?-2.02:-2.67,xe=hub?2.09:right+.29;
+ band(xshaft,xe,0,.142,bright,0,T,.028,28);
+ box(xshaft+.40,.141,.9,.57,.018,.062,dark);
+ washer(left-.17,.225,.17,dark);washer(left-.18,.23,.06,brass);
+ if(hub)for(const sg of [-1,1])band(sg*1.72-.11,sg*1.72+.11,.141,.24,bright,0,T,0,6);
+ if(i===8){
+  band(-2.44,-1.89,.142,.42,iron,0,T,.04);
+  for(let k=0;k<5;k++)washer(-2.4+.12*k,.504,.06,steel);
+ }
+ cap(left,-1,ext);cap(right,1,ext);
+ if(!ext&&!disc){
+  part('s',statorShift);
+  cutBand(left,right,1.13,1.216,paint,.017);
+  for(let a of [left+.035,right-.095])cutBand(a,a+.06,1.216,1.239,bright,.01);
+  if(!loop&&!dc){
+   for(let j=0;j<24;j++){
+    const a=T*j/24;
+    part('s',statorShift,false,a>c1&&a<c2?1:0);
+    box((left+right)*.5,1.236,a,right-left-.24,.075,.042,steel)
+   }
+  }
+ }
+ if(loop||dc){
+  part('s',statorShift);
+  for(let j=0;j<2;j++){
+   const a=j*PI;
+   band(-1.09,.685,.877,1.133,j?south:north,a-(j?1.12:.945),a+(j?1.12:.945),.028,18);
+   band(-1.1,.69,.853,.885,iron,a-.89,a+.89,.01,18);
+  }
+  mark('Магниты',[-.7,.84,.59],'s');
+  part('r',rotorShift,true);
+  if(loop){
+    band(-.84,.465,.141,.414,iron,0,T,.034,28);
+    for(let j=0;j<7;j++){
+      coil(0,-.197,(j-3)*.061,.815,.673,.032,copper);
+    }
+    for(let a of [PI/2,1.5*PI])box(-.2,.54,a,1.37,.27,.25,dark);
+    for(let j=0;j<2;j++){
+      const p=polar(.91+j*(i===3?.30:.004),.247,PI/2+j*PI);
+      pipe([[.62,.083*(j===0?1:-1),(j===0?1:-1)*.52],[.74,0,p[2]],p],.034,copper)
+    }
+    mark('Рамка',[.32,-.24,.62],'r')
+  }else{
+   band(-.91,.54,.145,.357,iron,0,T,.033);
+   for(let j=0;j<3;j++){
+    const a=T*j/3;box(-.19,.535,a,1.44,.44,.28,iron);
+    band(-.916,.552,.738,.828,steel,a-.76,a+.76,.016,14);
+    for(let q=0;q<7;q++)coil(a,-.187,.34+.055*q,.753,.222,.032)
+   }
+   mark('Якорь',[-.44,.616,0],'r')
+  }
+ }
+ if(ext){
+   part('r',outerShift,true);g.window=true;
+  cutBand(left,right,1.104,1.224,hub?steel:paint,.029);
+  for(let j=0;j<2;j++){
+    const u=j?right-.17:left+.04;cutBand(u,u+.126,1.193,hub?1.30:1.258,hub?dark:steel,.019)
+  }
+  const poles=turns(i)*2;
+  for(let j=0;j<poles;j++){
+    const a=T*j/poles,da=.935*PI/poles;
+    part('r',outerShift,true);g.arc=[a,da];
+    band(-1.038,1.027,.952,1.112,j%2?south:north,a-da,a+da,.018,8);
+    if(j%2===0){part('r',outerShift,true);g.arc=[a,.042];box(-.731,1.226,a,.34,.018,.065,bright)}
+  }
+   part('r',outerShift,true);g.window=true;
+   mark(hub?'Втулка':'Чашка',[-.64,1.224,.072],'r')
+ }
+ function teeth(count){
+  const h=ext?.326:.937,w=ext?.833:.652,s=i===8?.628:end?.758:.833;
+  part('s',statorShift);
+  if(ext)band(-s,s,.17,.399,iron,0,T,.017);
+  else cutBand(x0-s,x0+s,1.018,1.132,iron,.012);
+  for(let k=0;k<count;k++){
+   const a=T*k/count,hide=(!ext&&a>c1&&a<c2)?1:0;
+   part('s',statorShift,false,hide);
+   const z=count>10?.061:count===8?.106:ext?.092:.119;
+   box(x0,(h+w)/2+(ext?0:.05),a,2*s,abs(w-h)+.118,z*1.9,iron);
+   const da=PI/count*.91;
+   if(ext)part('s',statorShift,false,a>c1&&a<c2?1:0);
+   band(x0-s-.01,x0+s+.01,ext?.819:.562,ext?.925:.65,steel,a-da,a+da,.014,count>10?3:6);
+   if(ext)part('s',statorShift);
+   const n=count>10?5:6,dr=(ext?.385:.348)/n;
+   for(let q=0;q<n;q++)coil(a,x0,(ext?.41:.656)+(q+.5)*dr,s+.035,z+(count>10?.038:.063),dr*.533,copper);
+   const phase=kind(i)==='step'?k%2:k%3;
+   box(x0+s+.074,ext?.648:.85,a,.051,.078,z*2,11+phase)
+  }
+  part('s',statorShift);
+  mark(i===1?'Катушки':'Статор',radial(x0+.39,ext?.69:.858,ext?T/6:0,.12),'s')
+ }
+ function claws(x,r0,r1,half,pairs,out){
+  for(let side of [-1,1]){
+   const xx=x+side*half;
+   band(xx-.071,xx+.071,.148,r1,iron,0,T,.021);
+   for(let j=0;j<pairs;j++){
+    const a=T*j/pairs+(side<0?0:PI/pairs);
+    const db=PI/pairs*.66,dt=PI/pairs*.226,t=x-side*half*.86;
+    const xa=xx-side*.025,pts=[];
+    for(let r of [r0,r1])pts.push(polar(xa,r,a-db),polar(xa,r,a+db),polar(t,r,a+dt),polar(t,r,a-dt));
+    for(let f of [[4,5,6,7],[0,3,2,1],[0,4,7,3],[1,2,6,5],[0,1,5,4],[2,3,7,6]])flat(f.map(k=>pts[k]),out?steel:side<0?north:south)
+   }
+  }
+ }
+ if([1,2,4,7,8].includes(i))teeth(i===4?8:i===8?18:6);
+ if(i===2||i===4){
+   part('r',rotorShift,true);
+   band(-.903,.906,.14,.394,iron,0,T,.024);
+   for(let j=0;j<4;j++){
+     const a=j*PI/2;
+     band(-.892,.89,.385,.534,j%2?south:north,a-.719,a+.719,.021,12)
+   }
+   mark('Магниты',polar(-.45,.535,PI/2),'r')
+ }
+ if(disc){
+   for(let side of [-1,1]){
+    part('r',side<0?-1.94:2.03,true);g.window=true;
+    const x=side*.47;cutBand(x-.106,x+.106,.142,1.227,paint,.043);
+    for(let j=0;j<8;j++){
+     const a=j*PI/4;
+     part('r',side<0?-1.94:2.03,true);g.arc=[a,.336];
+     band(side*.28-.079,side*.28+.079,.504,1.125,(side>0)===(j%2===0)?south:north,a-.336,a+.336,.016,6)
+    }
+    if(side<0){part('r',-1.94,true);g.window=true;mark('Диски',polar(x,1.068,0),'r')}
+   }
+   part('s',0);cutBand(-.127,.127,1.14,1.219,steel,.015);band(-.12,.12,.276,.445,iron,0,T,.02);
+   for(let j=0;j<6;j++){
+    const a=T*j/6;
+    for(let k=0;k<5;k++)for(let q=0;q<2;q++)coil(a,(q-.5)*.064,.782,.192+k*.034,.130+k*.034,.023,copper,1);
+    box(.093,.52,a,.027,.083,.192,11+j%3)
+   }
+   mark('Катушки',polar(.05,.871,PI/3),'s')
+ }
+ if(i===7){
+   part('r',rotorShift,true);band(-.984,.565,.14,.248,iron);
+   for(let a of [0,PI]){
+    box(x0,.34,a,1.47,.34,.22,iron);band(-.974,.568,.456,.534,steel,a-1.10,a+1.10,.018,12);
+    for(let j=0;j<4;j++)coil(a,x0,.261+j*.05,.779,.173,.027)
+   }
+   mark('Полюса',polar(.08,.51,.51),'r')
+ }
+ if(i===8||hub){
+   part(hub?'s':'r',innerShift,!hub);
+   const a=hub?.667:.393,b=hub?.818:.621;
+   band(x0-b,x0+b,.147,a-.067,iron);
+   for(let j=0;j<16;j++)ringWire(x0-b*.90+1.8*b*j/15,a-.026,b*.062);
+   claws(x0,a+.008,hub?.92:.535,b,6,hub);
+   mark(hub?'Катушка':'Полюса',polar(x0-.22,hub?.844:.50,1.1),hub?'s':'r')
+ }
+ if(end){
+   part('e',2.08,true,0,'r');
+   band(.786,1.475,.143,.218,ins,0,T,.014);
+   if(dc){
+    const n=i===0?2:3;
+    for(let j=0;j<n;j++){
+      const a=T*j/n+(n===3?PI/6:0),b=a+T/n;
+      band(.843,1.402,.215,.334,j===0?brass:copper,a+.033,b-.033,.019,13);
+    }
+   }else for(let j=0;j<2;j++)band(.841+j*.326,1.063+j*.326,.213,.337,copper,0,T,.015,24);
+   mark(specs[i][4],polar(i===8?1.61:1.168,i===8?.84:.331,1.28),'e');
+   part('e',2.08,false);
+   for(let j=0;j<2;j++){
+    const x=dc?1.11:.958+.326*j,a=j*PI;
+    box(x,.465,a,.184,.259,.198,ins);box(x,.641,a,.245,.178,.249,brass);
+    box(x,.749,a,.207,.042,.217,dark);
+    const p=polar(x,.747,a);
+    pipe([p,radial(1.42,.823,a,.08),radial(1.706,.712,a,.13)],.041,field(i)?brass:j?dark:11);
+   }
+ }
+ if(i===8){
+   part('e',2.27);band(1.475,1.568,.647,1.035,steel,-1.79,1.94,.014);
+   for(let k=0;k<6;k++){
+     const a=-1.51+k*.631;
+     pipe([polar(1.535,.843,a),polar(1.672,.843,a)],.092,ins,10);
+     pipe([polar(1.671,.843,a),polar(1.711,.843,a)],.047,brass,8)
+   }
+ }
+ const ports=dc?['+','−']:i===4?['A1','A2','B1','B2']:i===8?['B+','B−']:kind(i)==='tri'?['U','V','W']:['A','B'];
+ const pn=ports.length;
+ part('e',end?2.08:disc?2.99:2.47);
+  const xpin=right+.566;
+ box(xpin-.118,.564,PI/2,.209,.179,(pn-1)*.237+.28,dark);
+ for(let j=0;j<pn;j++){
+  const a=(pn-1)*.117-j*.234;
+  const m=dc||i===8?j===0?11:ins:i===4?11+Math.floor(j/2):11+j;
+  let start=end&&!field(i)?radial(1.706,.712,PI*j,.13):[right-.353,a*1.75,.779];
+  if(i===8)start=polar(1.64,.827,j===0?.73:2.52);
+  if(i===7)start=[.62,a*2,.786];
+  if(hub)start=[1.49,a,.15];
+  const pts=[start,[right+.199,start[1],Math.max(.351,start[2])],[right+.265,a*1.59,.608],[xpin-.15,a,.559]];
+  pipe(pts,.039,m);
+  pipe([[xpin-.046,a,.56],[xpin+.073,a,.56]],.092,m,12);
+  pipe([[xpin+.073,a,.56],[xpin+.239,a,.56]],.056,brass,12);
+  const head=[xpin+.24,a,.56];
+  pins.push({txt:ports[j],pos:head,group:g,m:m===ins?dark:m})
+ }
+ if(!end)mark('Выводы',[xpin-.159,.205,.604],'e');
+ if(field(i)){
+   for(let j=0;j<2;j++){
+      const y=j?-.628:.628;
+      pipe([[1.708,j?-.712:.712,j?-.13:.13],[1.895,y,-.132],[2.08,y,-.132]],.049,brass,9);
+      pins.push({txt:j?'F−':'F+',pos:[2.08,y,-.132],group:g,m:brass})
+   }
+ }
+ geo.forEach(o=>{o.v=new Float32Array(o.v);o.ix=new Uint32Array(o.ix);o.scr=new Float32Array(o.v.length/7*6);
+  if(o.arc){o.ar=new Float32Array(o.v.length/7*2);for(let n=0,j=0;n<o.v.length;n+=7,j+=2){
+     o.ar[j]=mod(Math.atan2(o.v[n+2],o.v[n+1])-o.arc[0]+PI,T)-PI;
+     o.ar[j+1]=Math.hypot(o.v[n+1],o.v[n+2])
+  }}
+ });
+ return {geo:geo.filter(o=>o.ix.length),tags,pins}
+}
+// RASTER
+// Orthographic triangle rasterizer. Depth, per-vertex lighting and contact shadows
+// are evaluated locally, including on mobile WebViews without a WebGL context.
+function theme(){
+ const probe=document.createElement('span');root.appendChild(probe);
+ const px=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
+ function rgb(name){
+  probe.style.color='var(--'+name+',var(--foreground))';
+  px.clearRect(0,0,1,1);px.fillStyle=getComputedStyle(probe).color;
+  px.fillRect(0,0,1,1);return Array.from(px.getImageData(0,0,1,1).data).slice(0,3)
+ }
+ const fg=rgb('foreground'),bg=rgb('background'),darkMode=bg[0]+bg[1]+bg[2]<370;
+ const mix=(a,b,t)=>a.map((v,j)=>v+(b[j]-v)*t);
+ const white=darkMode?fg:bg,black=darkMode?bg:fg;
+ const blue=rgb('blue'),red=rgb('red'),orange=rgb('orange'),gold=rgb('yellow');
+ const slate=mix(mix(black,white,.51),blue,.13);
+ const tint=(a,k)=>a.map(v=>v*k);
+ const bronze=mix(orange,red,.32);
+ const phase=[1,2,3].map(n=>rgb('viz-series-'+n));
+ const metals=[slate,tint(slate,.42),mix(slate,white,.54),tint(bronze,.91),
+   red,blue,tint(slate,.32),mix(gold,orange,.39),mix(tint(slate,.59),blue,.19),
+   tint(slate,.71),orange,...phase];
+ const gloss=[.61,.3,.85,.77,.24,.25,.16,.74,.36,.33,.31,.31,.31,.31];
+ const out={base:metals,gloss,fg,bg,phase,muted:rgb('muted-foreground'),darkMode};
+ probe.remove();return out
+}
+let pal=theme();
+const ink=(c,a=1)=>'rgba('+c.slice(0,3).map(Math.round).join(',')+','+a+')';
+function present(o,p){
+ if(o.hide===1&&p.cut)return false;
+ return p.detail==='all'||o.role===p.detail||o.also===p.detail;
+}
+function transform(p,width,height){
+ const yaw=p.yaw,el=p.el,c=cos(yaw),s=sin(yaw),u=cos(el),v=sin(el);
+ let lo=1e4,hi=-1e4,top=1e4,bot=-1e4;
+ const ex=p.detail==='all'?p.ex:0;
+ for(const o of p.model.geo){
+   if(!present(o,p))continue;
+   if(!o.extent){
+    let b=[99,-99,0,99,-99,99,-99];
+    for(let n=0;n<o.v.length;n+=7){
+     const x=o.v[n],y=o.v[n+1],z=o.v[n+2];
+     b[0]=Math.min(b[0],x);b[1]=Math.max(b[1],x);b[2]=Math.max(b[2],Math.hypot(y,z));
+     b[3]=Math.min(b[3],y);b[4]=Math.max(b[4],y);b[5]=Math.min(b[5],z);b[6]=Math.max(b[6],z)
+    }
+    o.extent=b
+   }
+   const [a,b,r,y0,y1,z0,z1]=o.extent;
+   const x0=a+o.shift*ex,x1=b+o.shift*ex;
+   const t1=c*x0,t2=c*x1,h1=v*s*x0,h2=v*s*x1;
+   let sw=abs(s)*r,sh=Math.hypot(v*c,u)*r;
+   if(o.rot||o.role==='h'){
+    lo=Math.min(lo,t1-sw,t2-sw);hi=Math.max(hi,t1+sw,t2+sw);
+    top=Math.min(top,h1-sh,h2-sh);bot=Math.max(bot,h1+sh,h2+sh);
+   }else{
+    lo=Math.min(lo,Math.min(t1,t2)+Math.min(-s*z0,-s*z1));hi=Math.max(hi,Math.max(t1,t2)+Math.max(-s*z0,-s*z1));
+    top=Math.min(top,Math.min(h1,h2)-u*y1+Math.min(v*c*z0,v*c*z1));
+    bot=Math.max(bot,Math.max(h1,h2)-u*y0+Math.max(v*c*z0,v*c*z1))
+   }
+ }
+ let scale=Math.min((width-18)/(hi-lo),(height-73)/(bot-top));
+ scale*=p.zoom;
+ const ox=width*.5-(lo+hi)*.5*scale,oy=height*.5-(top+bot)*.5*scale-2;
+ function matrix(o){
+  const a=o.rot&&!(p.cut&&o.window)?theta:0,q=cos(a),d=sin(a),dx=ex*o.shift;
+  return [c,-s*d,-s*q, v*s,-u*q+v*c*d,u*d+v*c*q, u*s,v*q+u*c*d,-v*d+u*c*q,ox+scale*c*dx,oy+scale*v*s*dx,dx*u*s*scale];
+ }
+ function project(obj){
+  const M=matrix(obj.group),[x,y,z]=obj.pos;
+  return [M[9]+scale*(M[0]*x+M[1]*y+M[2]*z),M[10]+scale*(M[3]*x+M[4]*y+M[5]*z)]
+ }
+ return {scale,ox,oy,matrix,project,ex,lo,hi,top,bot}
+}
+function mesh(p,tr,fast){
+ const q=p.layer,wd=p.w,ht=p.h,ratio=fast?Math.min(1.35,p.res):p.res;
+ const W=Math.round(wd*ratio),H=Math.round(ht*ratio);
+ if(q.width!==W||q.height!==H||!p.pic){
+  q.width=W;q.height=H;
+  p.pic=q.getContext('2d').createImageData(W,H);p.depth=new Float32Array(W*H);
+  p.packed=new Uint32Array(p.pic.data.buffer);p.ids=new Uint8Array(W*H);
+ }
+ const zbuf=p.depth,buf=p.packed,base=pal.base,gloss=pal.gloss;
+ const sc=tr.scale*ratio;
+ zbuf.fill(-1e6);buf.fill(0);p.ids.fill(0);
+ for(let gg=0;gg<p.model.geo.length;gg++){
+  const o=p.model.geo[gg];
+  if(!present(o,p))continue;
+  const m=tr.matrix(o),v=o.v,s=o.scr,ix=o.ix,bucket=o.role==='r'?16:o.role==='s'?32:o.role==='e'?48:64;
+  let clip=0,threshold=0;
+  if(p.cut&&o.arc){
+    const a=mod(o.arc[0]+theta-c1+PI,T)-PI,da=o.arc[1];
+    if(a>=da&&a<=PI/2-da)continue;
+    if(a>-da&&a<da){clip=1;threshold=-a}
+    if(a>PI/2-da&&a<PI/2+da){clip=-1;threshold=PI/2-a}
+  }
+  let ox=m[9]*ratio,oy=m[10]*ratio,oz=m[11]*ratio;
+  for(let a=0,b=0;a<v.length;a+=7,b+=6){
+   let x=v[a],y=v[a+1],z=v[a+2];
+   if(clip){const u=a/7*2;if((o.ar[u]-threshold)*clip>0){
+    const t=threshold+o.arc[0];y=o.ar[u+1]*cos(t);z=o.ar[u+1]*sin(t)
+   }}
+   s[b]=ox+sc*(m[0]*x+m[1]*y+m[2]*z);
+   s[b+1]=oy+sc*(m[3]*x+m[4]*y+m[5]*z);
+   s[b+2]=oz+sc*(m[6]*x+m[7]*y+m[8]*z);
+   x=v[a+3];y=v[a+4];z=v[a+5];
+   const X=m[0]*x+m[1]*y+m[2]*z,Y=m[3]*x+m[4]*y+m[5]*z,Z=m[6]*x+m[7]*y+m[8]*z;
+   const material=v[a+6],color=base[material];
+   const light=.56+.47*Math.max(0,-X*.38-Y*.74+Z*.56)+.11*X-.14*Y+.10*Z;
+   let spec1=Math.max(0,-.238*X-.454*Y+.858*Z),spec2=Math.max(0,.66*X+.18*Y+.73*Z);
+   spec1*=spec1;spec1*=spec1;spec1*=spec1;spec1*=spec1;spec1*=spec1;
+   spec2*=spec2;spec2*=spec2;spec2*=spec2;spec2*=spec2;
+   const reflection=Math.max(0,1-abs(Z));
+   const gl=(186*spec1+100*spec2+74*reflection*reflection)*gloss[material];
+   s[b+3]=color[0]*light+gl;s[b+4]=color[1]*light+gl;s[b+5]=color[2]*light+gl;
+  }
+  for(let j=0;j<ix.length;j+=3){
+   const a=ix[j]*6,b=ix[j+1]*6,d=ix[j+2]*6,materialId=bucket+v[ix[j]*7+6];
+   const ax=s[a],ay=s[a+1],bx=s[b],by=s[b+1],cx=s[d],cy=s[d+1];
+   const xmin=Math.max(0,Math.ceil(Math.min(ax,bx,cx))),xmax=Math.min(W-1,Math.floor(Math.max(ax,bx,cx)));
+   if(xmin>xmax)continue;
+   const ymin=Math.max(0,Math.ceil(Math.min(ay,by,cy))),ymax=Math.min(H-1,Math.floor(Math.max(ay,by,cy)));
+   if(ymin>ymax)continue;
+   const l=bx-ax,h=by-ay,k=cx-ax,r=cy-ay,area=l*r-h*k;
+   if(abs(area)<.00001)continue;
+   const ux=r/area,uy=-k/area,vx=-h/area,vy=l/area;
+   const z=s[a+2],z0=s[b+2]-z,z1=s[d+2]-z;
+   let x=xmin-ax,y=ymin-ay,u0=x*ux+y*uy,v0=x*vx+y*vy;
+   for(let py=ymin;py<=ymax;py++,u0+=uy,v0+=vy){
+    let u=u0,w=v0,at=py*W+xmin;
+    for(let px=xmin;px<=xmax;px++,u+=ux,w+=vx,at++){
+     if(u<-.00001||w<-.00001||u+w>1.00001)continue;
+     const depth=z+u*z0+w*z1;
+     if(depth<=zbuf[at])continue;
+     zbuf[at]=depth;
+     p.ids[at]=materialId;
+     const t=1-u-w;
+     const rr=Math.min(255,s[a+3]*t+s[b+3]*u+s[d+3]*w),
+          green=Math.min(255,s[a+4]*t+s[b+4]*u+s[d+4]*w),
+          blue=Math.min(255,s[a+5]*t+s[b+5]*u+s[d+5]*w);
+     buf[at]=0xff000000|(blue<<16)|(green<<8)|rr;
+    }
+   }
+  }
+ }
+ const delta=Math.max(2,Math.round(ratio*2)),jump=W*delta;
+ const pixels=p.pic.data;
+ for(let z=jump+delta;z<W*H-jump-delta;z++){
+  const center=zbuf[z];
+  if(center< -1e5)continue;
+  let occ=0;
+  const near=center+delta*1.72;
+  if(zbuf[z-jump]>near)occ+=.152;
+  if(zbuf[z+jump]>near)occ+=.097;
+  if(zbuf[z-delta]>near)occ+=.121;
+  if(zbuf[z+delta]>near)occ+=.090;
+  if(occ>0){const off=z*4;pixels[off]*=1-occ;pixels[off+1]*=1-occ;pixels[off+2]*=1-occ}
+ }
+ q.getContext('2d').putImageData(p.pic,0,0)
+}
+// ANNOTATIONS
+function scene(p,fast=false){
+ const {w,h,ctx:c,res,i}=p,tr=transform(p,w,h),fs=p.font||14;
+ c.setTransform(res,0,0,res,0,0);c.clearRect(0,0,w,h);
+ const fore=ink(pal.fg),sub=ink(pal.muted);
+ function dot(x,y,r,fill,line=null,thickness=1){
+   c.beginPath();c.arc(x,y,r,0,T);c.fillStyle=fill;c.fill();
+   if(line){c.lineWidth=thickness;c.strokeStyle=line;c.stroke()}
+ }
+ function line(pts,color,width=1,dash=[]){
+   c.beginPath();c.moveTo(...pts[0]);
+   for(let j=1;j<pts.length;j++)c.lineTo(...pts[j]);
+   c.strokeStyle=color;c.lineWidth=width;c.setLineDash(dash);c.stroke();c.setLineDash([])
+ }
+ function label(t,x,y,size,align='center',color=fore){
+   c.font='500 '+size+'px system-ui, sans-serif';c.fillStyle=color;c.textAlign=align;
+   c.textBaseline='middle';c.lineJoin='round';c.lineWidth=3.0;c.strokeStyle=ink(pal.bg,.92);c.strokeText(t,x,y);c.fillText(t,x,y)
+ }
+ const shadow=c.createRadialGradient(0,0,.03,0,0,1);
+ shadow.addColorStop(0,ink(pal.darkMode?pal.bg:pal.fg,.155));shadow.addColorStop(1,ink(pal.bg,0));
+ c.save();c.translate(w*.51,h*.5+Math.min((h-58)*.44,tr.scale*1.43));c.scale(w*.43,Math.max(7,tr.scale*.151));c.fillStyle=shadow;c.fillRect(-1,-1,2,2);c.restore();
+ const shaft={shift:-1.81,rot:false};
+ const project=(x,a,r)=>tr.project({pos:polar(x,r,a),group:shaft});
+ if(tr.ex>.02){
+   const z={shift:0,rot:false};
+   line([tr.project({pos:[-5.58,0,0],group:z}),tr.project({pos:[5.58,0,0],group:z})],ink(pal.muted,.6),1,[4,4])
+ }
+ mesh(p,tr,fast);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(p.layer,0,0,w,h);
+ if((p.detail==='all'||p.detail==='r')&&p.zoom<1.17&&p.i!==9&&p.yaw<1.42&&p.yaw> -1.42&&tr.ex<.45){
+   const pos=i===6?-1.57:i===8?-1.72:-2.09;
+   const ring=[];for(let j=0;j<=60;j++)ring.push(project(pos,j*T/60,.363));
+   line(ring,ink(pal.muted,.63),1.1,[2,3]);
+   const trail=[];for(let j=0;j<=21;j++)trail.push(project(pos,theta-1.6+j*1.6/21,.363));
+   line(trail,ink(pal.phase[0]),2.4);dot(...trail[21],3.7,ink(pal.phase[0]),ink(pal.bg),1);
+ }
+ function anchor(pt,keys,weight=4){
+   const W=p.layer.width,H=p.layer.height,A=p.ids,ratio=W/w;
+   let closest=Infinity,best=null,ub=pt[0]*ratio,vb=pt[1]*ratio;
+   const accepted=new Uint8Array(80);for(let key of keys)accepted[key]=1;
+   const step=fast?3:2;
+   for(let y=2;y<H-2;y+=step){
+    const dy=(y-vb)*(y-vb);
+    if(dy>closest)continue;
+    for(let x=2,n=y*W+2;x<W-2;x+=step,n+=step){
+     const id=A[n];if(!accepted[id])continue;
+     let cost=dy+(x-ub)*(x-ub);
+     if(id!==A[n+2]||id!==A[n-2]||id!==A[n-2*W]||id!==A[n+2*W])cost+=weight*weight*ratio*ratio*4;
+     if(cost<closest){closest=cost;best=[x/ratio,y/ratio]}
+    }
+   }
+   return best
+ }
+ let tags=p.model.tags.filter(o=>p.detail==='all'||o.k===p.detail);
+ tags=tags.map(o=>{
+   const pt=tr.project({pos:o.pos,group:{...o.group,rot:false}});
+   const k=o.k;
+   let keys=k==='s'?[32+copper]:k==='r'?[16+north,16+south]:[48+brass,48+copper];
+   if(k==='s'&&(colls(i)||i===3))keys=[32+north,32+south];
+   if(k==='s'&&i===9)keys=[32+copper,32+steel];
+   if(k==='r'&&[0,3,5].includes(i))keys=[16+copper];
+   if(k==='r'&&[1,9,6].includes(i))keys=[16+paint,16+steel];
+   if(k==='r'&&i===7)keys=[16+steel,16+copper];
+   if(k==='e'&&i===8)keys=[48+steel,48+ins];
+   if(k==='e'&&!colls(i)&&i!==3&&!field(i))keys=[48+dark,48+11,48+12,48+13];
+   const hit=anchor(pt,keys);
+   return {name:o.txt,pt:hit,k}
+ }).filter(o=>o.pt&&o.pt[0]>2&&o.pt[0]<w-2&&o.pt[1]>27&&o.pt[1]<h-29);
+ const tagFont=limit(fs*.91,11,Math.min(15,w/24.2));
+ if(p.detail==='e'&&i===8)tags.forEach(t=>{t.name='Кольца и диодный мост'});
+ tags.sort((a,b)=>a.pt[0]-b.pt[0]);
+ tags.forEach((v,j)=>{
+   let x=w*(.5+j)/tags.length;
+   const [u,y]=v.pt;
+   const linePts=[[x,23],[x,Math.min(37,y-6)],[u,y]];
+   line(linePts,ink(pal.bg,.73),2.6);line(linePts,ink(pal.muted,.84),1);
+   dot(u,y,2.4,ink(pal.bg),fore,1);label(v.name,x,11.5,tagFont)
+ });
+ if(p.detail==='all'||p.detail==='e'){
+   const pins=p.model.pins.map(o=>({...o,pt:tr.project(o)})).filter(o=>o.pt[0]>-1&&o.pt[0]<w+1&&o.pt[1]>1&&o.pt[1]<h-5);
+   pins.sort((a,b)=>(a.pt[0]-b.pt[0])*.65-(a.pt[1]-b.pt[1])*.35);
+   const span=Math.min(56,(w*.605)/pins.length);
+   pins.forEach((o,j)=>{
+     const [u,v]=o.pt,x=w-20-(pins.length-1-j)*span;
+     const wireColor=o.m===dark?pal.muted:pal.base[o.m];
+     const wirePts=[[u,v],[x,h-32],[x,h-24]];
+     line(wirePts,ink(pal.bg,.8),3.35);line(wirePts,ink(wireColor,.95),1.5);
+     const [from,to]=activePair(p);
+     const dir=from===o.txt?1:to===o.txt?-1:0;
+     if(dir){
+       const dx=x-u,dy=h-32-v,len=Math.hypot(dx,dy);
+       if(len>17){
+         const nx=dx/len*dir,ny=dy/len*dir;
+         const xx=u+dx*.61,yy=v+dy*.61;
+         const a=[[xx-3*nx-3.4*ny,yy-3*ny+3.4*nx],[xx+4*nx,yy+4*ny],[xx-3*nx+3.4*ny,yy-3*ny-3.4*nx]];
+         line(a,ink(pal.bg,.9),3.5);line(a,ink(wireColor),2.1)
+       }
+     }
+     dot(u,v,2.6,ink(wireColor),ink(pal.bg),.9);
+     dot(x,h-24,2.45,ink(wireColor));
+     label(o.txt,x,h-10,Math.min(fs,15));
+   })
+ }
+ const subsize=Math.min(14,Math.max(11,fs*.88));
+ if(p.detail==='all'){
+   label((i===9?'Втулка  ':'Вал  ')+Math.round(theta/D)+'°',3,h-11,subsize,'left',sub);
+ }else if(p.detail!=='e'){
+   label(p.detail==='r'?'Вращается':'Неподвижен',3,h-11,subsize,'left',sub)
+ }
+ if((i===0||i===3||i===5)&&(p.detail==='all'||p.detail==='s')&&p.zoom<1.16&&tr.ex<.4&&abs(p.yaw)<.87&&abs(p.el)<.63){
+   for(const sg of [1,-1]){
+    const obj={pos:[-.235,sg*.81,.656],group:{rot:false,shift:1.09}};
+    const a=anchor(tr.project(obj),[32+(sg>0?north:south)],10);
+    if(a&&tags.every(t=>Math.hypot(t.pt[0]-a[0],t.pt[1]-a[1])>13))label(sg>0?'N':'S',a[0],a[1],Math.max(11,tagFont-1));
+   }
+ }
+}
+function activePair(p,internal=false){
+ const i=p.i,k=kind(i),v=signal(i,theta*turns(i)),out=v.pop();
+ if(!p.load||peak(p)*out<1e-6)return ['',''];
+ if(colls(i))return ['+','−'];
+ if(i===8&&!internal)return ['B+','B−'];
+ if(k==='tri'){
+   const phases=['U','V','W'];
+   return [phases[v.indexOf(Math.max(...v))],phases[v.indexOf(Math.min(...v))]]
+ }
+ if(k==='step'){
+    const j=abs(v[0])>=abs(v[1])?0:1,ph=j?'B':'A';
+    return [ph+(v[j]>0?'1':'2'),ph+(v[j]>0?'2':'1')]
+ }
+ return v[0]>0?['A','B']:['B','A']
+}
+function circuit(p){
+ const cv=p.find('.dlcircuit'),w=p.w,h=166,i=p.i;
+ if(!w||p.detail!=='e')return;
+ if(cv.width!==w*2||cv.height!==h*2){cv.width=w*2;cv.height=h*2}
+ const c=cv.getContext('2d');c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,w,h);
+ const [up,dn]=activePair(p,true),on=!!up,loadX=w-34,top=18,bt=148,cy=83;
+ const fg=ink(pal.fg),quiet=ink(pal.fg,.41),base=ink(pal.bg),hot=ink(pal.phase[0]),back=ink(pal.phase[1]);
+ const hi=on?hot:quiet,lo=on?back:quiet;
+ function pen(points,color,th=1.5,fill=false){
+  c.strokeStyle=color;c.lineWidth=th;c.beginPath();c.moveTo(...points[0]);points.slice(1).forEach(pt=>c.lineTo(...pt));
+  if(fill){c.closePath();c.fillStyle=color;c.fill()}else c.stroke()
+ }
+ function segment(x,y,u,v,col,b=1.5){pen([[x,y],[u,v]],col,b)}
+ function mark(x,y,message,al='center'){
+   c.font='500 '+limit(p.font*.89,12,15)+'px system-ui, sans-serif';c.textAlign=al;c.fillStyle=fg;c.textBaseline='middle';c.fillText(message,x,y)
+ }
+ function dot(x,y,col){c.fillStyle=col;c.beginPath();c.arc(x,y,3.4,0,T);c.fill()}
+ function arr(x,y,sg,color){pen([[x-5*sg,y-4],[x+5*sg,y],[x-5*sg,y+4]],color,1,true)}
+ function diode(x,y,col,th){
+   c.clearRect(x-9,y-9,18,18);
+   pen([[x-7,y+6],[x+7,y+6],[x,y-6],[x-7,y+6]],col,th);
+   segment(x-8,y-7,x+8,y-7,col,th);segment(x,y+6,x,y+10,col,th);segment(x,y-7,x,y-10,col,th)
+ }
+ if(colls(i)){
+   const x=w*.292,n=i===0?2:3,center=theta-PI/2+(n===3?PI/6:0),inc=T/n;
+   const radius=40;
+   segment(x,top,loadX,top,hi,2.2);segment(x,bt,loadX,bt,lo,2.2);
+   segment(x,top,x,cy-radius,hi,2.2);segment(x,bt,x,cy+radius,lo,2.2);
+   const pts=[];
+   for(let j=0;j<n;j++){
+    const start=center+inc*j,a=start+inc*.5;
+    c.beginPath();c.arc(x,cy,radius,start+.037,start+inc-.037);c.strokeStyle=ink(pal.base[j===0?brass:copper]);c.lineWidth=10;c.stroke();
+    const r=31;pts.push([x+r*cos(a),cy+r*sin(a)]);
+    segment(x+r*cos(a),cy+r*sin(a),x+radius*cos(a),cy+radius*sin(a),fg,1.5);
+    mark(x+23*cos(a+.47),cy+23*sin(a+.47),String(n-j))
+   }
+   if(n===2){
+     const a=center+PI/2;c.save();c.translate(x,cy);c.rotate(a);
+     const coil=[[-31,0],[-13,0]];
+     for(let j=0;j<=32;j++)coil.push([-13+j*26/32,-4*abs(sin(j*PI/8))]);
+     coil.push([31,0]);pen(coil,ink(pal.base[copper]),2);c.restore();
+   }else{
+     for(let j=0;j<3;j++)segment(...pts[j],...pts[(j+1)%3],ink(pal.base[copper]),1.5)
+   }
+   for(const sg of [-1,1]){
+    c.fillStyle=fg;c.fillRect(x-9,cy+sg*51-6,18,12);
+    mark(x+16,cy+sg*51,'Щётка '+(sg<0?'+':'−'),'left');
+   }
+   if(on){arr(w*.63,top,1,hi);arr(w*.63,bt,-1,lo)}
+ }else{
+   const phases=kind(i)==='tri'?['U','V','W']:kind(i)==='ac'?['A','B']:['A1','A2','B1','B2'];
+   const start=w*.226,step=(w*.706-start)/(phases.length-1);
+   segment(start,top,loadX,top,quiet);segment(start,bt,loadX,bt,quiet);
+   const at=phases.indexOf(up),to=phases.indexOf(dn);
+   if(on){segment(start+step*at,top,loadX,top,hot,2.5);segment(start+step*to,bt,loadX,bt,back,2.5)}
+   phases.forEach((v,j)=>{
+    const x=start+step*j,y=cy+(j-(phases.length-1)*.5)*16;
+    const a=up===v?hot:quiet,b=dn===v?back:quiet,cc=up===v?hot:dn===v?back:quiet;
+    mark(3,y,v,'left');
+    segment(x,top,x,y,a,up===v?2.45:1.3);segment(x,y,x,bt,b,dn===v?2.45:1.3);
+    diode(x,top+18,a,up===v?2.3:1.4);diode(x,bt-18,b,dn===v?2.3:1.4);
+    dot(x,top,a);dot(x,bt,b);
+    segment(27,y,x,y,base,5);segment(27,y,x,y,cc,(v===up||v===dn)?2.5:1.3);dot(x,y,cc);
+    if(up===v||dn===v)arr(42,y,up===v?1:-1,cc);
+   })
+ }
+ segment(loadX,top,loadX,34,hi,2.3);segment(loadX,34,loadX-(p.load?0:13),54,hi,2.3);
+ dot(loadX,34,hi);dot(loadX,54,hi);
+ segment(loadX,54,loadX,64,hi,2.3);segment(loadX,102,loadX,bt,lo,2.3);
+ c.strokeStyle=fg;c.lineWidth=1.7;c.strokeRect(loadX-6,64,12,38);
+ mark(loadX-11,cy,'10 Ом','right');mark(loadX+7,top,i===8?'B+':'+','left');mark(loadX+7,bt,i===8?'B−':'−','left');
+ if(on)pen([[loadX-4,120],[loadX,130],[loadX+4,120]],lo,1,true);
+ cv.setAttribute('aria-label',(colls(i)?'Коллектор и щётки':'Схема диодного выпрямителя')+'. '+(on?'Путь тока от '+up+' через сопротивление к '+dn:'Ток отсутствует'))
+}
+// SCOPE
+const svgNS='http://www.w3.org/2000/svg';
+function svg(parent,tag,attrs,text){
+ const o=document.createElementNS(svgNS,tag);
+ for(const [k,v] of Object.entries(attrs))o.setAttribute(k,String(v));
+ if(text!==undefined)o.textContent=text;
+ parent.appendChild(o);return o
+}
+const peak=p=>rpm/100*(field(p.i)&&!p.excited?0:1);
+const freq=p=>rpm*turns(p.i)/60;
+function curves(p,x){
+ const v=signal(p.i,x).map(num=>num*peak(p));
+ if(kind(p.i)==='tri')v.push(v[0]-v[1]);
+ return v
+}
+function legend(p){
+ const wrap=p.find('.dllegend');wrap.replaceChildren();
+ p.labels=names(p.i);p.dcIndex=p.labels.length-1;
+ if(kind(p.i)==='tri')p.labels.push('U−V');
+ p.hidden=new Set(kind(p.i)==='tri'?[4]:[]);
+ p.lineColors=p.labels.map((v,j)=>colors[j===p.dcIndex?3:j]);
+ p.labels.forEach((v,j)=>{
+   let b=document.createElement('button');b.type='button';b.className='cursor-interaction';
+   b.setAttribute('aria-label','Показать кривую «'+v+'»');
+   b.setAttribute('aria-pressed',String(!p.hidden.has(j)));
+   let mark=document.createElement('span');mark.className='dlswatch';mark.style.background=p.lineColors[j];
+   b.append(mark,document.createTextNode(v));wrap.appendChild(b);
+   b.onclick=()=>{
+    if(p.hidden.has(j))p.hidden.delete(j);
+    else if(p.hidden.size<p.labels.length-1)p.hidden.add(j);
+    else p.hidden.clear();
+    Array.from(wrap.children).forEach((el,k)=>el.setAttribute('aria-pressed',String(!p.hidden.has(k))));
+    scope(p);read(p)
+   }
+ })
+}
+function scope(p){
+ if(!p.w)return;
+ const graph=p.graph,w=p.w,h=167,top=10,bottom=136,l=42,r=w-12,seconds=freq(p)>0?1000/freq(p):100;
+ graph.replaceChildren();graph.setAttribute('viewBox','0 0 '+w+' '+h);graph.setAttribute('height',h);
+ graph.setAttribute('aria-label',specs[p.i][0]+'. Напряжение в вольтах за '+(freq(p)?'один электрический период':'100 миллисекунд')+'. '+p.labels.join(', '));
+ const samples=360,arr=Array.from({length:samples+1},(_,n)=>curves(p,n/samples*T));
+ const vals=arr.flatMap(a=>a.filter((v,j)=>!p.hidden.has(j)));
+ const hi=Math.max(...vals,0),lo=Math.min(...vals,0);
+ const step=value=>{const n=Math.round(value*1e8)/1e8;return n<=1?1:n<=2?2:n<=4?4:n<=6?6:n<=8?8:Math.ceil(n/3)*3};
+ const mx=step(hi),mn=lo<-.00001?-step(-lo):hi<1e-6?-1:0;
+ const x=t=>l+t*(r-l),y=v=>bottom-6-(v-mn)/(mx-mn)*(bottom-top-12);
+ const rule='var(--border)',ink='var(--foreground)',muted='var(--muted-foreground)';
+ const line=(x1,y1,x2,y2,stroke,opt={})=>svg(graph,'line',{x1,y1,x2,y2,stroke,'stroke-width':1,...opt});
+ function label(x,y,s,anchor,cl=''){
+  return svg(graph,'text',{x,y,'text-anchor':anchor,'dominant-baseline':'central',class:cl},s)
+ }
+ svg(graph,'rect',{x:l,y:top,width:r-l,height:bottom-top,fill:'none',stroke:rule,'data-chart-frame':''});
+ for(let j=1;j<12;j++)line(x(j/12),top,x(j/12),bottom,rule,{opacity:j%3===0?1:.56});
+ for(let k=1;k<8;k++)line(l,top+(bottom-top)*k/8,r,top+(bottom-top)*k/8,rule,{opacity:.58});
+ const ticks=mn===0?[0,mx/2,mx]:[mn,0,mx];
+ for(const v of ticks){
+   line(l,y(v),r,y(v),v===0?muted:rule,{opacity:v===0?.85:.86});
+   label(l-7,y(v),fmt(v,Number.isInteger(v)?0:1),'end');
+ }
+ const yl=label(8,(top+bottom)/2,'U, В','middle','axis-title');
+ yl.setAttribute('transform','rotate(-90 8 '+(top+bottom)/2+')');
+ const nTicks=w<370?2:4;
+ for(let j=0;j<=nTicks;j++){
+   const ms=seconds*j/nTicks;
+   const s=fmt(ms,abs(Math.round(ms)-ms)<.004?0:1);
+   label(x(j/nTicks),h-15,s+(j===nTicks?' мс':''),j===nTicks?'end':j===0?'start':'middle',j===nTicks?'axis-title':'')
+ }
+ const dots=[],lines=[];
+ const order=p.labels.map((_,j)=>j).filter(j=>!p.hidden.has(j));
+ order.sort((a,b)=>((a===p.dcIndex?1:0)-(b===p.dcIndex?1:0))*(p.dcIndex===1?-1:1));
+ for(const j of order){
+   const path=arr.map((a,n)=>(n?'L':'M')+x(n/samples).toFixed(2)+' '+y(a[j]).toFixed(2)).join(' ');
+  lines[j]=svg(graph,'path',{d:path,stroke:p.lineColors[j],fill:'none','stroke-width':j===p.dcIndex?(p.dcIndex===1?3.2:2.45):1.75,'stroke-linecap':'round','stroke-linejoin':'round','stroke-dasharray':j===4?'9 4':(p.dcIndex===1&&j===0)?'5 5':'none'});
+ }
+ const cursor=line(l,top,l,bottom,ink,{'stroke-width':1.2,'stroke-dasharray':'3 3',opacity:.74});
+ for(const j of order)dots[j]=svg(graph,'circle',{r:j===p.dcIndex?3.7:3.05,fill:p.lineColors[j],stroke:'var(--background)','stroke-width':1.3});
+ const hover=line(l,top,l,bottom,muted,{visibility:'hidden','stroke-dasharray':'2 2','data-chart-hover-guide':''});
+ const ghost=order.map(j=>svg(graph,'circle',{r:3.2,cx:-10,cy:-10,stroke:p.lineColors[j],fill:'var(--background)',visibility:'hidden','stroke-width':1.8,'data-chart-hover-marker':j}));
+ const hit=svg(graph,'rect',{x:l,y:top,width:r-l,height:bottom-top,fill:'none','pointer-events':'all','data-chart-hit':'','data-chart-hover-overlay':'cross-series',class:'cursor-interaction'});
+ p.plot={x,y,dots,order,cursor};
+ const tip=p.find('.tooltip');
+ tip.hidden=true;tip.style.display='none';tip.style.position='absolute';tip.style.pointerEvents='none';
+ function fraction(ev){const b=graph.getBoundingClientRect();return limit(((ev.clientX-b.left)*w/b.width-l)/(r-l),0,1)}
+ function show(ev){
+  const frac=fraction(ev),pos=x(frac),v=curves(p,T*frac);
+  hover.setAttribute('visibility','visible');hover.setAttribute('x1',pos);hover.setAttribute('x2',pos);
+  tip.replaceChildren();tip.hidden=false;tip.style.display='block';
+  const tm=document.createElement('div');tm.textContent=fmt(seconds*frac,2)+' мс';tip.appendChild(tm);
+  order.forEach((j,k)=>{
+   const marker=ghost[k];marker.setAttribute('cx',pos);marker.setAttribute('cy',y(v[j]));marker.setAttribute('visibility','visible');
+   const a=document.createElement('div');a.textContent=p.labels[j]+'  '+fmt(v[j],2)+' В';tip.appendChild(a)
+  });
+  tip.style.top='2px';tip.style.left=limit(pos>(w+l)/2?pos-tip.offsetWidth-9:pos+9,0,w-tip.offsetWidth)+'px';
+ }
+ function hide(){
+   tip.style.display='none';tip.hidden=true;hover.setAttribute('visibility','hidden');
+   ghost.forEach(d=>d.setAttribute('visibility','hidden'))
+ }
+ function seek(ev){
+   if(rpm===0)return;
+   const pps=turns(p.i),cycle=Math.floor(mod(theta,T)/T*pps+1e-7);
+   setAngle((cycle+Math.min(fraction(ev),.999999))*T/pps)
+ }
+ let held=false;
+ hit.onpointerdown=e=>{held=true;hit.setPointerCapture?.(e.pointerId);seek(e);show(e)};
+ hit.onpointermove=e=>{if(held)seek(e);show(e)};
+ hit.onpointerup=e=>{held=false;if(e.pointerType!=='mouse')hide()};
+ hit.onpointercancel=hit.onpointerleave=()=>{held=false;hide()};
+}
+function read(p){
+ if(p.detail==='e')circuit(p);
+ const i=p.i,k=kind(i),x=mod(turns(i)*theta,T)/T,arr=curves(p,x*T);
+ const volts=arr[p.dcIndex],amp=p.load?volts/10:0;
+ p.outV.textContent=fmt(volts,2)+' В · '+fmt(amp,2)+' А';
+ p.flow.textContent=route(i,arr.slice(0,p.dcIndex+1),p.load);
+ p.hz.textContent=fmt(freq(p),Number.isInteger(freq(p))?0:1)+' Гц ЭДС';
+ p.path.textContent=k==='dc'||k==='multi'?'Щётки + / −':i===8?'B+ / корпус':k==='step'?'2 моста · 8 диодов':(k==='tri'?'6 диодов':'4 диода')+' · + / −';
+ const plot=p.plot;if(!plot)return;
+ const tx=plot.x(rpm?(theta===T?1:x):0);
+ plot.cursor.setAttribute('x1',tx);plot.cursor.setAttribute('x2',tx);
+ for(const j of plot.order){plot.dots[j].setAttribute('cx',tx);plot.dots[j].setAttribute('cy',plot.y(arr[j]))}
+}
+// UI
+const playButton=$('#dlgo'),angleSlider=$('#dlangle'),speedSlider=$('#dlrpm');
+const angleLabel=$('#dlangleout'),rpmLabel=$('#dlrpmout');
+let mobilePlay;
+function later(){if(!raf)raf=requestAnimationFrame(frame)}
+function dirty(p){p.dirty=true;later()}
+function frame(stamp){
+ raf=0;
+ const dt=lastFrame?Math.min(.18,(stamp-lastFrame)/1000):0;lastFrame=stamp;
+ if(playing&&rpm)theta=mod(theta+dt*rpm*T/3600,T);
+ const degrees=Math.round(theta/D);
+ angleSlider.value=degrees;angleLabel.textContent=degrees+'°';
+ let busy=playing&&rpm>0;
+ for(const p of panels){
+  if(p.anim){
+   const z=limit((stamp-p.anim.start)/680,0,1);
+   p.ex=p.anim.from+(p.anim.to-p.anim.from)*(z*z*(3-2*z));
+   p.dirty=true;if(z>=1)p.anim=null;else busy=true
+  }
+  const active=(playing&&rpm>0)||p.anim||p.drag;
+  if(p.dirty||playing||p.wasFast){
+    if(p.w&&p.visible){scene(p,!!active);p.dirty=false}
+    read(p);p.wasFast=!!active&&p.visible
+  }
+ }
+ if(busy)later();else lastFrame=0
+}
+function play(state){
+ playing=state;playButton.textContent=state?'Пауза':'Пуск';
+ if(mobilePlay)mobilePlay.textContent=playButton.textContent;
+ playButton.setAttribute('aria-label',state?'Остановить время':'Запустить вращение');
+ lastFrame=0;panels.forEach(dirty)
+}
+function setAngle(a){theta=mod(a,T);play(false)}
+function updateSpeed(){
+ rpm=Number(speedSlider.value);rpmLabel.textContent=rpm+' об/мин';
+ for(const p of panels){scope(p);dirty(p)}
+ if(!rpm)play(false)
+}
+playButton.onclick=()=>{if(!rpm){speedSlider.value=600;updateSpeed()}play(!playing)};
+$('#dlstep').onclick=()=>setAngle(theta+15*D);
+angleSlider.oninput=()=>{theta=Number(angleSlider.value)*D;play(false)};
+speedSlider.oninput=updateSpeed;
+function resize(p){
+ const w=Math.round(p.canvas.parentNode.getBoundingClientRect().width);
+ if(!w)return;
+ p.w=w;p.h=limit(Math.round(w*.576+55),235,385);
+ p.res=limit(Math.max(2,window.devicePixelRatio||1),2,Math.min(2.55,Math.max(2,1300/p.w)));
+ p.font=parseFloat(getComputedStyle(root).fontSize)||14;
+ p.canvas.width=Math.round(p.w*p.res);p.canvas.height=Math.round(p.h*p.res);
+ p.canvas.style.height=p.h+'px';
+ scope(p);dirty(p)
+}
+function refresh(p){
+ const f=p.find;
+ f('.cut').disabled=p.detail==='e'||(p.detail==='r'&&![1,6,9].includes(p.i))||(p.detail==='s'&&p.i===9);
+ f('.cut').setAttribute('aria-pressed',String(p.cut));
+ f('.explode').setAttribute('aria-pressed',String(p.open));
+ f('.explode').textContent=p.open?'Собрать':'Разобрать';
+ f('.detail').value=p.detail;
+ f('.dlschematic').hidden=p.detail!=='e';
+ f('.view').textContent=p.preset===0?'С торца':p.preset===1?'Сбоку':'Исходный вид';
+ p.canvas.setAttribute('aria-label',specs[p.i][0]+'. '+(p.open?'Детали разнесены вдоль вала. ':'Машина в сборе. ')+
+   (p.cut?'Снят сектор корпуса. ':'')+'Выводы '+p.model.pins.map(o=>o.txt).join(', ')+'.');
+ const sel=p.detail;
+ let sub=specs[p.i][1];
+ if(sel!=='all')sub=sel==='r'?rotorNote[p.i]:sel==='s'?statorNote[p.i]:portNote[p.i];
+ else if(p.open)sub='Вдоль оси разнесены крышки, ротор, статор и контакты. Сигнал показан для собранной машины.';
+ f('.dlsub').textContent=sub;
+ dirty(p)
+}
+const rotorNote=[
+ 'Одна рамка соединена с двумя половинами медного кольца. Рамка и коллектор вращаются вместе.',
+ 'Магниты на внутренней стороне чашки проходят мимо неподвижных катушек. Красный и синий обозначают разные полюса.',
+ 'Две пары полюсов дают два электрических периода за оборот вала.',
+ 'Концы рамки подключены к разным кольцам. Каждое кольцо непрерывно касается своей щётки.',
+ 'Четыре магнитных полюса проходят мимо двух групп обмоток. Это упрощённый шаговый двигатель с магнитным ротором.',
+ 'У каждого из трёх зубцов своя обмотка. Её концы связаны с медными пластинами коллектора.',
+ 'Два диска вращаются вместе. Магнитный поток пересекает зазор между ними.',
+ 'Кольца подводят постоянный ток к обмоткам полюсов. Отключение тока убирает поле в этой модели.',
+ 'Когти двух половин ротора чередуются. Одна катушка создаёт шесть пар магнитных полюсов.',
+ 'Вращается внешний барабан с магнитами. Неподвижная ось крепится к вилке велосипеда.'
+];
+const statorNote=[
+ 'Северный и южный полюса закреплены на корпусе. При повороте рамки меняется пронизывающий её магнитный поток.',
+ 'Шесть зубцов с обмотками образуют три фазы. Неподвижные провода выходят из центра узла.',
+ 'Катушки соединены в звезду. Напряжения U, V, W отсчитываются от её внутренней точки N.',
+ 'В зазоре между постоянными магнитами вращается проводящая рамка.',
+ 'Восемь зубцов объединены в две независимые фазы. Напряжения фаз сдвинуты на четверть электрического периода.',
+ 'Два постоянных магнита создают поле для вращающегося трёхсекционного якоря.',
+ 'Шесть плоских катушек расположены в зазоре. Обмотки собраны в три фазы.',
+ 'Три группы обмоток воспринимают вращающееся магнитное поле ротора.',
+ 'Трёхфазная обмотка отдаёт переменный ток встроенному выпрямителю.',
+ 'Стальные зубцы направляют поток через одну кольцевую катушку. Внешние магниты проходят мимо зубцов.'
+];
+const portNote=[
+ 'Графитовые щётки неподвижны. За пол-оборота каждый из выводов меняет ламель и сохраняет знак напряжения.',
+ 'U, V, W идут к шести диодам. N — внутренняя точка звезды. U−V можно измерить между двумя клеммами.',
+ 'Мост подключает к плюсу самую положительную фазу, к минусу — самую отрицательную.',
+ 'A и B соединены с отдельными кольцами через щётки. Полярность меняется, четыре диода выпрямляют сигнал.',
+ 'Пара A1/A2 и пара B1/B2 имеют собственные мосты. Нагрузку питает мост с большей мгновенной ЭДС по модулю.',
+ 'Щётки скользят по трём изолированным медным пластинам. На выходе шесть небольших пульсаций за оборот.',
+ 'U, V и W — три вывода катушек. После шести диодов напряжение сохраняет полярность.',
+ 'F+ и F− питают ротор. На U, V и W возникает трёхфазная ЭДС. В модели нет остаточного намагничивания.',
+ 'B+ и корпус — выход после моста. F+ и F− показаны для цепи возбуждения. Регулятор и аккумулятор опущены.',
+ 'До выпрямителя между A и B меняется полярность. Внешний мост превращает обе полуволны в положительные.'
+];
+function preset(p,n=0){
+ p.preset=n;p.yaw=[.52,PI/2,0][n]??.52;p.el=[.32,0,.019][n]??.32;p.zoom=1;
+}
+function choose(p,i){
+ p.i=i;p.model=buildModel(i);p.ex=0;p.open=false;p.anim=null;p.cut=true;p.detail='all';preset(p);
+ p.find('.machine').value=String(i);
+ p.find('.excitation').hidden=!field(i);p.excited=true;p.find('.excite').checked=true;
+ legend(p);scope(p);refresh(p);read(p)
+}
+function orbit(p){
+ const cv=p.canvas,contacts=new Map();
+ let distance=0;
+ function gap(){const [a,b]=Array.from(contacts.values());return Math.hypot(a[0]-b[0],a[1]-b[1])}
+ cv.onpointerdown=e=>{
+   contacts.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture?.(e.pointerId);
+   if(contacts.size===2)distance=gap();p.drag=true;
+ };
+ cv.onpointermove=e=>{
+   const old=contacts.get(e.pointerId);if(!old)return;
+   contacts.set(e.pointerId,[e.clientX,e.clientY]);
+   if(contacts.size>=2){
+     const d=gap();p.zoom=limit(p.zoom*d/Math.max(1,distance),.70,2.7);distance=d
+   }else{
+     p.yaw=mod(p.yaw+(e.clientX-old[0])*.012+PI,T)-PI;
+     p.el=limit(p.el+(e.clientY-old[1])*.012,-1.47,1.47)
+   }
+   p.preset=2;p.find('.view').textContent='Исходный вид';dirty(p);
+ };
+ cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>{
+   contacts.delete(e.pointerId);p.drag=contacts.size>0;dirty(p)
+ };
+ cv.ondblclick=()=>{preset(p);refresh(p)};
+ cv.addEventListener('wheel',e=>{
+   if(!e.ctrlKey&&!e.shiftKey)return;e.preventDefault();
+   p.zoom=limit(p.zoom*Math.exp(-e.deltaY*.004),.70,2.7);
+   p.preset=2;refresh(p)
+ },{passive:false});
+}
+function mount(i){
+ const el=$('#dlpanel').content.firstElementChild.cloneNode(true);
+ $('.dlpair').appendChild(el);
+ const f=s=>el.querySelector(s),cv=f('.dlcan');
+ const p={el,find:f,canvas:cv,ctx:cv.getContext('2d'),layer:document.createElement('canvas'),graph:f('.dlgraph'),load:true,visible:true,
+  outV:f('.readvi'),path:f('.pathway'),hz:f('.hz'),flow:f('.flow'),w:0,dirty:true};
+ panels.push(p);
+ if(i===1){
+   const block=document.createElement('div'),row=document.createElement('div');
+   block.className='dlsecond';row.className='viz-row';
+   mobilePlay=document.createElement('button');mobilePlay.type='button';mobilePlay.className='btn';mobilePlay.textContent='Пуск';mobilePlay.onclick=playButton.onclick;
+   const step=document.createElement('button');step.type='button';step.className='btn';step.textContent='+15°';step.onclick=$('#dlstep').onclick;
+   const cap=document.createElement('span');cap.className='text-small text-muted';cap.textContent='Оба вала';
+   row.append(mobilePlay,step,cap);block.appendChild(row);el.insertBefore(block,el.firstChild);
+ }
+ specs.forEach((v,j)=>{const a=document.createElement('option');a.value=j;a.textContent=String(j+1).padStart(2,'0')+' · '+v[0];f('.machine').appendChild(a)});
+ f('.machine').setAttribute('aria-label','Машина '+(i+1)+' из двух. Выбрать конструкцию');
+ f('.machine').onchange=e=>choose(p,Number(e.target.value));
+ f('.cut').onclick=()=>{p.cut=!p.cut;refresh(p)};
+ f('.explode').onclick=()=>{
+   if(p.detail!=='all'||Math.abs(cos(p.yaw))<.45||p.zoom>1.05)preset(p);
+   p.detail='all';p.open=!p.open;
+   if(!motion.matches)p.anim={from:p.ex,to:Number(p.open),start:performance.now()};
+   else{p.anim=null;p.ex=Number(p.open)}
+   refresh(p)
+ };
+ f('.view').onclick=()=>{preset(p,(p.preset+1)%3);refresh(p)};
+ f('.detail').onchange=e=>{
+   p.detail=e.target.value;p.anim=null;p.ex=0;p.open=false;preset(p);
+   if(p.detail!=='all')p.cut=false;else p.cut=true;
+   if(p.detail==='e'){p.yaw=.27;p.el=.25}
+   refresh(p)
+ };
+ f('.load').onchange=e=>{p.load=e.target.checked;dirty(p)};
+ f('.excite').onchange=e=>{p.excited=e.target.checked;scope(p);dirty(p)};
+ orbit(p);choose(p,i);resize(p);
+ if(typeof ResizeObserver!=='undefined'){
+   new ResizeObserver(()=>{if(Math.abs(cv.parentNode.getBoundingClientRect().width-p.w)>=1)resize(p)}).observe(cv.parentNode)
+ }
+ if(typeof IntersectionObserver!=='undefined'){
+   new IntersectionObserver(records=>{p.visible=records[0].isIntersecting;if(p.visible)dirty(p)},{rootMargin:'80px'}).observe(el)
+ }
+}
+mount(0);mount(1);
+function themeChanged(){pal=theme();panels.forEach(p=>{resize(p);dirty(p)})}
+window.addEventListener('resize',()=>panels.forEach(resize));
+if(typeof matchMedia==='function')matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',themeChanged);
+if(typeof MutationObserver!=='undefined')new MutationObserver(themeChanged).observe(document.documentElement,{attributes:true,attributeFilter:['class','data-theme']});
+document.addEventListener('visibilitychange',()=>{lastFrame=0;if(!document.hidden)panels.forEach(dirty)});
+})();
+</script>
+</div>
+<footer><span>R1D1 · Электрические машины</span><a href="https://github.com/Denis-Novozhilov/R1D1-Dynamo-Lab#readme">Описание моделей и исходный код ↗</a></footer>
+</main>
+<script>
+if(location.protocol==='file:')document.getElementById('offline-copy').hidden=true;
+</script>
+</body>
+</html>
